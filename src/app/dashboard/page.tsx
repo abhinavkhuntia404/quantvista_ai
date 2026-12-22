@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback } from "react"
+import { useState, useCallback, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   Search, TrendingUp, TrendingDown, Download, FileText,
@@ -80,6 +80,19 @@ export default function DashboardPage() {
       setLoading(false)
     }
   }, [ticker, days])
+
+  // Auto-load ?ticker=... when navigated from Markets, Commodities, or Macro "Analyze →" links
+  useEffect(() => {
+    const paramTicker = new URLSearchParams(window.location.search).get("ticker")
+    if (paramTicker) {
+      const t = paramTicker.trim().toUpperCase()
+      if (t) {
+        setTicker(t)
+        handleSearch(t)
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const currentPrice = analysis?.current_price || stockData?.info?.current_price || 0
   const fpr = analysis?.future_price_range
