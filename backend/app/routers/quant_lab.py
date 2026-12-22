@@ -1,9 +1,14 @@
 """
 Quant Lab Router (v3.5) — Black-Scholes Greeks, SMA Backtesting, and Stress Tests.
 """
+from typing import List
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
+import math
+import numpy as np
+import pandas as pd
 from app.services.stock_service import get_stock_data
+from app.middleware.security import validate_ticker
 from app.services.quant_lab import (
     black_scholes_greeks,
     sma_crossover_backtest,
@@ -73,7 +78,63 @@ async def stress_test(ticker: str, period: str = Query("2y")):
 @router.get("/drawdowns/{ticker}")
 async def drawdown_analytics(ticker: str, period: str = Query("2y"), top_n: int = Query(5, ge=1, le=20)):
     try:
-        df = get_stock_data(ticker.upper(), period=period)
-        return drawdown_recovery_analytics(df["Close"], ticker=ticker.upper(), top_n=top_n)
+        df = get_stock_data(validate_ticker(ticker), period=period)
+        return drawdown_recovery_analytics(df["Close"], ticker=validate_ticker(ticker), top_n=top_n)
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+class PeerCompareRequest(BaseModel):
+    tickers: List[str] = Field(..., min_length=2, max_length=6)
+    period: str = "1y"
+
+
+@router.post("/peer-compare")
+async def peer_compare(req: PeerCompareRequest):
+    """Side-by-side peer comparison + pairwise correlation matrix (free Portfolio Visualizer / Koyfin alternative)."""
+    clean_tickers = [validate_ticker(t) for t in req.tickers]
+    series_map = {}
+    stats = []
+
+    for sym in clean_tickers:
+        try:
+            df = get_stock_data(sym, period=req.period)
+            closes = df["Close"].dropna()
+            if len(closes) < 20:
+                continue
+            rets = closes.pct_change().dropna()
+            total_ret = float(closes.iloc[-1] / closes.iloc[0] - 1.0)
+            ann_ret = float(rets.mean() * 252)
+            ann_vol = float(rets.std() * math.sqrt(252))
+            sharpe = ann_ret / ann_vol if ann_vol > 0 else 0.0
+            dd = drawdown_recovery_analytics(closes, ticker=sym, top_n=1)
+            stats.append({
+                "ticker": sym,
+                "last_price": round(float(closes.iloc[-1]), 2),
+                "total_return_pct": round(total_ret * 100, 2),
+                "annualized_vol_pct": round(ann_vol * 100, 2),
+                "sharpe_ratio": round(sharpe, 3),
+                "max_drawdown_pct": dd["max_drawdown_pct"],
+                "ulcer_index": dd["ulcer_index"],
+                "calmar_ratio": dd["calmar_ratio"],
+            })
+            series_map[sym] = rets
+        except Exception:
+            continue
+
+    if len(stats) < 2:
+        raise HTTPException(status_code=400, detail="Need at least 2 valid tickers with sufficient history.")
+
+    aligned = pd.DataFrame(series_map).dropna()
+    corr = aligned.corr().round(3)
+    labels = list(corr.columns)
+    values = [[float(corr.loc[r, c]) for c in labels] for r in labels]
+
+    return {
+        "period": req.period,
+        "tickers": labels,
+        "stats": stats,
+        "correlation_matrix": {"labels": labels, "values": values},
+    }

@@ -32,12 +32,7 @@ export default function LandingPage() {
       >
         <div className="max-w-7xl mx-auto px-5 h-14 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2.5">
-            <div
-              className="w-7 h-7 rounded-[4px] flex items-center justify-center shrink-0"
-              style={{ background: "var(--color-primary)" }}
-            >
-              <BarChart3 size={15} color="#ffffff" />
-            </div>
+            <img src="/brand-logo-v2.jpg" alt="QuantVista AI" className="w-8 h-8 rounded-[4px] object-cover shrink-0 border" style={{ borderColor: "var(--border)" }} />
             <div className="leading-tight">
               <span className="font-semibold text-[13.5px] block">QuantVista AI</span>
               <span className="text-[10px] font-mono uppercase tracking-wider" style={{ color: "var(--text-secondary)" }}>

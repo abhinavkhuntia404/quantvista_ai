@@ -27,6 +27,33 @@ export default function QuantLabPage() {
   const [ddError, setDdError] = useState<string | null>(null)
   const [ddLoading, setDdLoading] = useState(false)
 
+  // Side-by-Side Peer Comparison & Correlation Matrix (Portfolio Visualizer / Koyfin inspired)
+  const [peerInput, setPeerInput] = useState("RELIANCE.NS, TCS.NS, INFY.NS")
+  const [peerResult, setPeerResult] = useState<any>(null)
+  const [peerError, setPeerError] = useState<string | null>(null)
+  const [peerLoading, setPeerLoading] = useState(false)
+
+  async function runPeerCompare(e: React.FormEvent) {
+    e.preventDefault()
+    setPeerError(null)
+    setPeerLoading(true)
+    try {
+      const tickers = peerInput.split(",").map((t) => t.trim().toUpperCase()).filter(Boolean)
+      const res = await fetch(`${API_BASE}/api/quant/peer-compare`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tickers, period: "1y" }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.detail || "Peer comparison failed")
+      setPeerResult(data)
+    } catch (err: any) {
+      setPeerError(err.message)
+    } finally {
+      setPeerLoading(false)
+    }
+  }
+
   // Glass-Box DCF Valuation Assumption Inspector (2D WACC x Terminal Growth Sensitivity Matrix)
   const [fcf, setFcf] = useState("100")
   const [waccCenter, setWaccCenter] = useState("10")
@@ -400,6 +427,105 @@ export default function QuantLabPage() {
             </tbody>
           </table>
         </div>
+      </section>
+
+      {/* Side-by-Side Peer Comparison & Correlation Matrix */}
+      <section className="glass-card p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 className="text-[14px] font-semibold">
+              Side-by-Side Peer Comparison &amp; Correlation Matrix (1Y)
+            </h2>
+            <p className="text-[11.5px]" style={{ color: "var(--text-secondary)" }}>
+              Compare return, volatility, Sharpe, max drawdown, Ulcer Index, Calmar, and pairwise correlation across 2–6 global or India tickers.
+            </p>
+          </div>
+          <ProvenanceBadge source="Yahoo Finance" mode="delayed / EOD" />
+        </div>
+
+        <form onSubmit={runPeerCompare} className="flex flex-wrap items-end gap-3">
+          <label className="text-[11.5px] space-y-1 flex-1 min-w-[240px]">
+            <span style={{ color: "var(--text-secondary)" }}>Comma-Separated Tickers (2–6)</span>
+            <input value={peerInput} onChange={(e) => setPeerInput(e.target.value)} className="search-input pl-3 font-mono" />
+          </label>
+          <button type="submit" className="btn-primary" disabled={peerLoading}>
+            {peerLoading ? "Comparing..." : "Compare Peers"}
+          </button>
+        </form>
+
+        {peerError && <p className="text-[12px]" style={{ color: "var(--accent-red)" }}>{peerError}</p>}
+
+        {peerResult && (
+          <div className="space-y-4 pt-2 border-t" style={{ borderColor: "var(--border)" }}>
+            <div className="overflow-x-auto">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Ticker</th>
+                    <th>Last Price</th>
+                    <th>1Y Return</th>
+                    <th>Ann. Vol</th>
+                    <th>Sharpe</th>
+                    <th>Max DD</th>
+                    <th>Ulcer</th>
+                    <th>Calmar</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {peerResult.stats.map((s: any) => (
+                    <tr key={s.ticker}>
+                      <td className="font-mono font-semibold">{s.ticker}</td>
+                      <td className="font-mono tabular-nums">{s.last_price}</td>
+                      <td className="font-mono tabular-nums" style={{ color: s.total_return_pct >= 0 ? "var(--accent-green)" : "var(--accent-red)" }}>
+                        {s.total_return_pct >= 0 ? "+" : ""}{s.total_return_pct}%
+                      </td>
+                      <td className="font-mono tabular-nums">{s.annualized_vol_pct}%</td>
+                      <td className="font-mono tabular-nums">{s.sharpe_ratio}</td>
+                      <td className="font-mono tabular-nums" style={{ color: "var(--accent-red)" }}>{s.max_drawdown_pct}%</td>
+                      <td className="font-mono tabular-nums">{s.ulcer_index}</td>
+                      <td className="font-mono tabular-nums">{s.calmar_ratio}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div>
+              <h3 className="text-[12.5px] font-semibold mb-2">Pairwise Daily Return Correlation Matrix</h3>
+              <div className="overflow-x-auto">
+                <table className="data-table text-center">
+                  <thead>
+                    <tr>
+                      <th></th>
+                      {peerResult.correlation_matrix.labels.map((l: string) => (
+                        <th key={l} className="text-center font-mono">{l}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {peerResult.correlation_matrix.labels.map((row: string, i: number) => (
+                      <tr key={row}>
+                        <td className="font-mono font-semibold">{row}</td>
+                        {peerResult.correlation_matrix.values[i].map((val: number, j: number) => {
+                          const bg = i === j
+                            ? "var(--color-primary-container)"
+                            : val >= 0
+                            ? `rgba(21,128,61,${Math.min(0.45, Math.abs(val) * 0.4)})`
+                            : `rgba(185,28,28,${Math.min(0.45, Math.abs(val) * 0.4)})`
+                          return (
+                            <td key={j} className="font-mono tabular-nums" style={{ background: bg }}>
+                              {val.toFixed(2)}
+                            </td>
+                          )
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
       </section>
     </div>
   )

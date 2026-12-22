@@ -285,46 +285,42 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* Phase 3: Hero & AI Recommendation */}
+            {/* Phase 3: Model Distribution Skew (Honest Statistical Summary — Not Financial Advice) */}
             {fpr && (
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-                {/* Left side: AI Recommendation Card */}
+                {/* Left side: Statistical Skew Card */}
                 <div className="glass-card p-6 relative overflow-hidden h-full flex flex-col"
-                  style={{ background: fpr.prob_increase > 0.5 ? "rgba(16,185,129,0.05)" : "rgba(239,68,68,0.05)",
-                           borderColor: fpr.prob_increase > 0.5 ? "rgba(16,185,129,0.2)" : "rgba(239,68,68,0.2)" }}>
+                  style={{ background: fpr.prob_increase > 0.5 ? "rgba(21,128,61,0.04)" : "rgba(185,28,28,0.04)",
+                           borderColor: fpr.prob_increase > 0.5 ? "rgba(21,128,61,0.2)" : "rgba(185,28,28,0.2)" }}>
                   <div className="absolute top-0 left-0 w-full h-1" 
-                    style={{ background: fpr.prob_increase > 0.5 ? "var(--gradient-success)" : "var(--gradient-danger)" }} />
+                    style={{ background: fpr.prob_increase > 0.5 ? "var(--accent-green)" : "var(--accent-red)" }} />
                   
-                  <div className="flex justify-between items-start mb-4">
+                  <div className="flex justify-between items-start mb-4 gap-2">
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-widest mb-1" style={{ color: "var(--text-muted)" }}>
-                        AI Recommendation
+                        Model Distribution Skew
                       </p>
-                      <h2 className="text-3xl font-black tracking-tight" style={{ color: fpr.prob_increase > 0.5 ? "var(--accent-green)" : "var(--accent-red)" }}>
-                        {fpr.prob_increase > 0.6 ? "STRONG BUY" : fpr.prob_increase > 0.5 ? "BUY" : fpr.prob_increase > 0.4 ? "HOLD" : "SELL"}
+                      <h2 className="text-2xl font-bold tracking-tight" style={{ color: fpr.prob_increase > 0.5 ? "var(--accent-green)" : "var(--accent-red)" }}>
+                        {fpr.prob_increase > 0.6 ? "Upside Skew" : fpr.prob_increase > 0.5 ? "Mild Upside" : fpr.prob_increase > 0.4 ? "Balanced" : "Downside Skew"}
                       </h2>
                     </div>
                     <div className="text-right">
                       <p className="text-xs font-semibold uppercase tracking-widest mb-1" style={{ color: "var(--text-muted)" }}>
-                        Confidence
+                        Prob. &gt; Spot
                       </p>
-                      <h2 className="text-3xl font-black tracking-tight" style={{ color: "var(--text-primary)" }}>
-                        {(Math.max(fpr.prob_increase, 1 - fpr.prob_increase) * 100).toFixed(0)}%
+                      <h2 className="text-2xl font-bold font-mono tabular-nums tracking-tight" style={{ color: "var(--text-primary)" }}>
+                        {(fpr.prob_increase * 100).toFixed(1)}%
                       </h2>
                     </div>
                   </div>
                   
                   <div className="flex-1 mt-2">
-                    <p className="text-sm font-semibold mb-2" style={{ color: "var(--text-primary)" }}>Why?</p>
+                    <p className="text-xs font-semibold mb-1.5" style={{ color: "var(--text-primary)" }}>Statistical Summary (Not Investment Advice)</p>
                     <p className="text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-                      Quantitative models suggest a {fpr.prob_increase > 0.5 ? "bullish" : "bearish"} trend over the next {days} days. 
-                      The median expected price is {formatCurrency(fpr.median_price, stockData.info.currency)}, representing a 
-                      {' '}
-                      <span style={{ color: fpr.median_price > currentPrice ? "var(--accent-green)" : "var(--accent-red)" }}>
+                      Over {days} trading days, simulated GBM paths yield a median terminal price of {formatCurrency(fpr.median_price, stockData.info.currency)}
+                      {' '}(<span style={{ color: fpr.median_price > currentPrice ? "var(--accent-green)" : "var(--accent-red)" }}>
                         {formatPercent((fpr.median_price - currentPrice) / currentPrice)}
-                      </span>
-                      {' '} expected return. 
-                      Risk is evaluated as {analysis.risk_score?.category || "Moderate"} with a score of {analysis.risk_score?.total_score?.toFixed(0) || 50}/100.
+                      </span> vs. spot). Risk score: {analysis.risk_score?.total_score?.toFixed(0) ?? "N/A"}/100 ({analysis.risk_score?.category || "N/A"}).
                     </p>
                   </div>
                 </div>

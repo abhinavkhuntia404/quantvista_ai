@@ -110,12 +110,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           className={`flex items-center gap-2.5 h-[52px] px-3.5 border-b ${collapsed ? "justify-center" : ""}`}
           style={{ borderColor: "var(--border)" }}
         >
-          <div
-            className="w-7 h-7 rounded-[4px] flex items-center justify-center shrink-0"
-            style={{ background: "var(--color-primary)" }}
-          >
-            <BarChart3 size={15} color="#ffffff" />
-          </div>
+          <img src="/brand-logo-v2.jpg" alt="QuantVista AI" className="w-8 h-8 rounded-[4px] object-cover shrink-0 border" style={{ borderColor: "var(--border)" }} />
           {!collapsed && (
             <div className="overflow-hidden leading-tight">
               <span className="font-semibold text-[13px] block" style={{ color: "var(--text-primary)" }}>
