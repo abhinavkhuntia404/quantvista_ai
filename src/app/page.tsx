@@ -3,7 +3,6 @@
 import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { useSession } from "next-auth/react"
 import { motion, useScroll, useTransform } from "framer-motion"
 import { ThemeToggle } from "@/components/ThemeToggle"
 import {
@@ -44,10 +43,8 @@ const STATS = [
 
 export default function LandingPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null)
-  const { data: session, status } = useSession()
   const { scrollYProgress } = useScroll()
   const y = useTransform(scrollYProgress, [0, 1], [0, -50])
-  const isSignedIn = status === "authenticated"
 
   return (
     <div className="min-h-screen relative" style={{ background: "var(--bg-primary)" }}>
@@ -77,17 +74,9 @@ export default function LandingPage() {
             ))}
             <div className="w-px h-5 mx-2" style={{ background: "var(--border)" }} />
             <ThemeToggle />
-            {isSignedIn ? (
-              <>
-                <Link href="/dashboard" className="btn-primary text-sm ml-2">
-                  Dashboard <ArrowRight size={14} />
-                </Link>
-              </>
-            ) : (
-              <Link href="/dashboard" className="btn-primary text-sm ml-2">
-                Get Started <ArrowRight size={14} />
-              </Link>
-            )}
+            <Link href="/dashboard" className="btn-primary text-sm ml-2">
+              Open Dashboard <ArrowRight size={14} />
+            </Link>
           </div>
         </div>
       </nav>
