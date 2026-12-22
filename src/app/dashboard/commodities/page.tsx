@@ -1,16 +1,24 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Coins, Activity } from "lucide-react"
+import Link from "next/link"
+import { Coins, Activity, RefreshCw, ArrowUpRight } from "lucide-react"
 import { API_BASE } from "@/lib/utils"
 import ProvenanceBadge from "@/components/ProvenanceBadge"
 
-interface CommodityRow {
+interface QuoteRow {
   symbol: string
   name: string
   category: string
   unit: string
-  exchange: string
+  present?: number
+  change_1d_pct?: number
+  past_1y_pct?: number
+  low_1y?: number
+  high_1y?: number
+  future_30d_p5?: number
+  future_30d_median?: number
+  future_30d_p95?: number
 }
 
 interface RegimeResult {
@@ -18,33 +26,42 @@ interface RegimeResult {
   regime: string
   alignment: { alignment_confidence: number; aligned_days: number }
   adaptive_window_days: number
-  static_window_days: number
-  volatility_stress_ratio: number
-  adaptive_correlation: number
   static_baseline_correlation: number
-  correlation_z_score: number
+  adaptive_correlation: number
   price_ratio: { latest: number; historical_mean: number; z_score: number }
 }
 
 const RATIO_PRESETS = [
-  { label: "Gold / Silver Ratio", a: "GC=F", b: "SI=F" },
-  { label: "Copper / Gold (Growth Proxy)", a: "HG=F", b: "GC=F" },
-  { label: "WTI / Brent Crude", a: "CL=F", b: "BZ=F" },
+  { label: "Gold / Silver", a: "GC=F", b: "SI=F" },
+  { label: "Copper / Gold", a: "HG=F", b: "GC=F" },
+  { label: "WTI / Brent", a: "CL=F", b: "BZ=F" },
 ]
 
 export default function CommoditiesPage() {
-  const [items, setItems] = useState<CommodityRow[]>([])
+  const [quotes, setQuotes] = useState<QuoteRow[]>([])
   const [category, setCategory] = useState("All")
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [ratioResult, setRatioResult] = useState<RegimeResult | null>(null)
   const [ratioLoading, setRatioLoading] = useState(false)
   const [ratioError, setRatioError] = useState<string | null>(null)
 
+  async function loadQuotes() {
+    setLoading(true)
+    setError(null)
+    try {
+      const res = await fetch(`${API_BASE}/api/markets/live-quotes?group=commodities`)
+      const data = await res.json()
+      setQuotes(data.quotes || [])
+    } catch {
+      setError("Could not load live commodity quotes.")
+    } finally {
+      setLoading(false)
+    }
+  }
+
   useEffect(() => {
-    fetch(`${API_BASE}/api/markets/commodities`)
-      .then((r) => r.json())
-      .then((d) => setItems(d.commodities || []))
-      .catch(() => setError("Backend API offline. Start FastAPI on port 8000 to view commodities universe."))
+    loadQuotes()
   }, [])
 
   async function runRatio(a: string, b: string) {
@@ -67,7 +84,7 @@ export default function CommoditiesPage() {
   }
 
   const categories = ["All", "Precious Metals", "Energy", "Industrial Metals", "Agriculture"]
-  const filtered = category === "All" ? items : items.filter((i) => i.category === category)
+  const filtered = category === "All" ? quotes : quotes.filter((i) => i.category === category)
 
   return (
     <div className="p-4 md:p-6 max-w-[1440px] mx-auto space-y-5">
@@ -75,13 +92,18 @@ export default function CommoditiesPage() {
         <div>
           <h1 className="text-[20px] font-semibold flex items-center gap-2">
             <Coins size={19} style={{ color: "var(--color-primary)" }} />
-            Commodities Desk &amp; Cross-Asset Ratios
+            Commodities Desk — Past · Present · Future
           </h1>
           <p className="text-[12.5px]" style={{ color: "var(--text-secondary)" }}>
-            Precious metals, energy, industrial metals, and agriculture across COMEX, NYMEX, ICE, CBOT, MCX, and NCDEX.
+            Live delayed/EOD futures (GC=F, SI=F, CL=F, BZ=F, NG=F, HG=F, ZW=F, ZC=F, ZS=F, KC=F) with 1Y history &amp; 30D GBM forward range.
           </p>
         </div>
-        <ProvenanceBadge source="Yahoo Finance" mode="delayed / EOD" />
+        <div className="flex items-center gap-2">
+          <ProvenanceBadge source="Yahoo Finance" mode="delayed / EOD" />
+          <button onClick={loadQuotes} className="btn-secondary text-[11.5px] py-1 px-2.5">
+            <RefreshCw size={12} className={loading ? "animate-spin" : ""} /> Refresh
+          </button>
+        </div>
       </div>
 
       {/* Live Commodity Ratios & Adaptive Regime Panel */}
@@ -93,26 +115,18 @@ export default function CommoditiesPage() {
               Macro Commodity Ratios &amp; Adaptive Regime Detector
             </h2>
             <p className="text-[11.5px]" style={{ color: "var(--text-secondary)" }}>
-              Aligns asynchronous futures calendars and detects volatility-scaled correlation breakdowns vs. a static 60-day baseline.
+              Volatility-scaled correlation breakdown vs. static 60-day baseline.
             </p>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {RATIO_PRESETS.map((p) => (
-              <button
-                key={p.label}
-                type="button"
-                disabled={ratioLoading}
-                onClick={() => runRatio(p.a, p.b)}
-                className="btn-secondary text-[11.5px] py-1 px-2.5"
-              >
+              <button key={p.label} type="button" disabled={ratioLoading} onClick={() => runRatio(p.a, p.b)} className="btn-secondary text-[11.5px] py-1 px-2.5">
                 {p.label}
               </button>
             ))}
           </div>
         </div>
-
         {ratioError && <p className="text-[12px]" style={{ color: "var(--accent-red)" }}>{ratioError}</p>}
-
         {ratioResult && (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2 border-t" style={{ borderColor: "var(--border)" }}>
             {[
@@ -153,23 +167,44 @@ export default function CommoditiesPage() {
               <tr>
                 <th>Symbol</th>
                 <th>Contract</th>
-                <th>Category</th>
-                <th>Unit</th>
-                <th>Venue</th>
+                <th>Present</th>
+                <th>1D %</th>
+                <th>Past 1Y %</th>
+                <th>1Y Range</th>
+                <th>Future 30D (P5 / Med / P95)</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody>
               {filtered.map((c) => (
                 <tr key={c.symbol}>
                   <td className="font-mono font-semibold">{c.symbol}</td>
-                  <td className="font-medium">{c.name}</td>
-                  <td><span className="badge badge-purple">{c.category}</span></td>
-                  <td className="font-mono">{c.unit}</td>
-                  <td>{c.exchange}</td>
+                  <td>
+                    <div className="font-medium">{c.name}</div>
+                    <div className="text-[10.5px]" style={{ color: "var(--text-secondary)" }}>{c.category} · {c.unit}</div>
+                  </td>
+                  <td className="font-mono tabular-nums font-semibold">{c.present ?? "N/A"}</td>
+                  <td className="font-mono tabular-nums" style={{ color: (c.change_1d_pct ?? 0) >= 0 ? "var(--accent-green)" : "var(--accent-red)" }}>
+                    {c.change_1d_pct != null ? `${c.change_1d_pct >= 0 ? "+" : ""}${c.change_1d_pct}%` : "N/A"}
+                  </td>
+                  <td className="font-mono tabular-nums" style={{ color: (c.past_1y_pct ?? 0) >= 0 ? "var(--accent-green)" : "var(--accent-red)" }}>
+                    {c.past_1y_pct != null ? `${c.past_1y_pct >= 0 ? "+" : ""}${c.past_1y_pct}%` : "N/A"}
+                  </td>
+                  <td className="font-mono text-[11px] tabular-nums">
+                    {c.low_1y != null && c.high_1y != null ? `${c.low_1y} – ${c.high_1y}` : "N/A"}
+                  </td>
+                  <td className="font-mono text-[11px] tabular-nums">
+                    {c.future_30d_median != null ? `${c.future_30d_p5} / ${c.future_30d_median} / ${c.future_30d_p95}` : "N/A"}
+                  </td>
+                  <td>
+                    <Link href={`/dashboard?ticker=${encodeURIComponent(c.symbol)}`} className="text-[11.5px] inline-flex items-center gap-0.5" style={{ color: "var(--color-primary)" }}>
+                      Analyze <ArrowUpRight size={12} />
+                    </Link>
+                  </td>
                 </tr>
               ))}
-              {filtered.length === 0 && !error && (
-                <tr><td colSpan={5} style={{ color: "var(--text-secondary)" }}>Loading commodities...</td></tr>
+              {loading && (
+                <tr><td colSpan={8} style={{ color: "var(--text-secondary)" }}>Loading live commodities data...</td></tr>
               )}
             </tbody>
           </table>

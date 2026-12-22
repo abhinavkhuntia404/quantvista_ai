@@ -1,10 +1,14 @@
 """
-Markets, Commodities & Macro Router (v3.0)
-Provides unified multi-asset reference universes across India (NSE/BSE/MCX/NCDEX),
-Global Equities, Commodities, FX, Sovereign Yields, and Crypto with honest data provenance.
+Markets, Commodities, Bonds & Macro Router (v5.2)
+Provides unified multi-asset reference universes AND live Past / Present / Future snapshots
+via Yahoo Finance batch fetch (zero fabricated prices; honest delayed/EOD provenance).
 """
+import math
 from datetime import datetime, timezone
-from fastapi import APIRouter
+from typing import Dict, Any, List
+import numpy as np
+import yfinance as yf
+from fastapi import APIRouter, Query
 
 router = APIRouter()
 
@@ -51,15 +55,93 @@ COMMODITIES_UNIVERSE = [
 ]
 
 MACRO_BENCHMARKS = [
-    {"id": "us_10y", "name": "US 10Y Treasury Yield", "region": "US", "source": "FRED (Planned)", "ticker_ref": "^TNX"},
-    {"id": "in_10y", "name": "India 10Y G-Sec Yield", "region": "India", "source": "RBI (Planned)", "ticker_ref": "IN10Y"},
-    {"id": "usdinr", "name": "USD / INR FX Spot", "region": "India / US", "source": "Yahoo Finance", "ticker_ref": "INR=X"},
-    {"id": "eurusd", "name": "EUR / USD FX Spot", "region": "Europe / US", "source": "Yahoo Finance", "ticker_ref": "EURUSD=X"},
-    {"id": "rbi_repo", "name": "RBI Repo Rate", "region": "India", "source": "RBI (Planned)", "ticker_ref": "RBI_REPO"},
-    {"id": "fed_funds", "name": "US Fed Funds Target", "region": "US", "source": "FRED (Planned)", "ticker_ref": "FEDFUNDS"},
-    {"id": "btc", "name": "Bitcoin (BTC-USD)", "region": "Global", "source": "Yahoo / CoinGecko (Planned)", "ticker_ref": "BTC-USD"},
-    {"id": "eth", "name": "Ethereum (ETH-USD)", "region": "Global", "source": "Yahoo / CoinGecko (Planned)", "ticker_ref": "ETH-USD"},
+    {"id": "us_3m", "name": "US 3M T-Bill Yield", "category": "Bonds", "region": "US", "source": "Yahoo Finance", "ticker_ref": "^IRX", "unit": "%"},
+    {"id": "us_5y", "name": "US 5Y Treasury Yield", "category": "Bonds", "region": "US", "source": "Yahoo Finance", "ticker_ref": "^FVX", "unit": "%"},
+    {"id": "us_10y", "name": "US 10Y Treasury Yield", "category": "Bonds", "region": "US", "source": "Yahoo Finance", "ticker_ref": "^TNX", "unit": "%"},
+    {"id": "us_30y", "name": "US 30Y Treasury Yield", "category": "Bonds", "region": "US", "source": "Yahoo Finance", "ticker_ref": "^TYX", "unit": "%"},
+    {"id": "tlt", "name": "20+ Year Treasury Bond ETF", "category": "Bonds", "region": "US", "source": "Yahoo Finance", "ticker_ref": "TLT", "unit": "USD"},
+    {"id": "dxy", "name": "US Dollar Index (DXY)", "category": "FX", "region": "Global", "source": "Yahoo Finance", "ticker_ref": "DX-Y.NYB", "unit": "IDX"},
+    {"id": "usdinr", "name": "USD / INR FX Spot", "category": "FX", "region": "India / US", "source": "Yahoo Finance", "ticker_ref": "INR=X", "unit": "INR"},
+    {"id": "eurusd", "name": "EUR / USD FX Spot", "category": "FX", "region": "Europe / US", "source": "Yahoo Finance", "ticker_ref": "EURUSD=X", "unit": "USD"},
+    {"id": "btc", "name": "Bitcoin (BTC-USD)", "category": "Crypto", "region": "Global", "source": "Yahoo Finance", "ticker_ref": "BTC-USD", "unit": "USD"},
+    {"id": "eth", "name": "Ethereum (ETH-USD)", "category": "Crypto", "region": "Global", "source": "Yahoo Finance", "ticker_ref": "ETH-USD", "unit": "USD"},
 ]
+
+
+def _compute_past_present_future(closes) -> Dict[str, Any]:
+    s = closes.dropna()
+    if len(s) < 5:
+        return {}
+    last = float(s.iloc[-1])
+    prev = float(s.iloc[-2]) if len(s) >= 2 else last
+    first = float(s.iloc[0])
+    chg_1d = ((last - prev) / prev * 100.0) if prev else 0.0
+    chg_1y = ((last - first) / first * 100.0) if first else 0.0
+
+    # 30-day forward GBM analytical 5th / Median / 95th range from empirical 1Y log returns
+    rets = np.log(s / s.shift(1)).dropna()
+    mu = float(rets.mean()) if len(rets) else 0.0
+    sigma = float(rets.std()) if len(rets) else 0.0
+    drift = (mu - 0.5 * sigma ** 2) * 30.0
+    vol_30 = sigma * math.sqrt(30.0)
+    f_med = last * math.exp(drift)
+    f_p5 = last * math.exp(drift - 1.64485 * vol_30)
+    f_p95 = last * math.exp(drift + 1.64485 * vol_30)
+
+    return {
+        "present": round(last, 4 if last < 5 else 2),
+        "change_1d_pct": round(chg_1d, 2),
+        "past_1y_pct": round(chg_1y, 2),
+        "high_1y": round(float(s.max()), 4 if last < 5 else 2),
+        "low_1y": round(float(s.min()), 4 if last < 5 else 2),
+        "future_30d_p5": round(f_p5, 4 if last < 5 else 2),
+        "future_30d_median": round(f_med, 4 if last < 5 else 2),
+        "future_30d_p95": round(f_p95, 4 if last < 5 else 2),
+    }
+
+
+@router.get("/live-quotes")
+async def live_quotes(group: str = Query("commodities", pattern="^(commodities|macro|indices)$")):
+    """Live Past / Present / Future 30D range snapshot via Yahoo Finance batch download."""
+    if group == "commodities":
+        universe = [{"symbol": x["symbol"], "name": x["name"], "category": x["category"], "unit": x["unit"]} for x in COMMODITIES_UNIVERSE]
+    elif group == "macro":
+        universe = [{"symbol": x["ticker_ref"], "name": x["name"], "category": x["category"], "unit": x["unit"]} for x in MACRO_BENCHMARKS]
+    else:
+        universe = [{"symbol": x["symbol"], "name": x["name"], "category": x["region"], "unit": x["currency"]} for x in GLOBAL_INDICES]
+
+    symbols = [u["symbol"] for u in universe]
+    quotes: List[Dict[str, Any]] = []
+
+    try:
+        data = yf.download(tickers=symbols, period="1y", interval="1d", group_by="ticker", progress=False, threads=True)
+    except Exception:
+        data = None
+
+    for item in universe:
+        sym = item["symbol"]
+        metrics: Dict[str, Any] = {}
+        try:
+            if data is not None and not data.empty:
+                if len(symbols) == 1:
+                    col = data["Close"]
+                elif sym in data.columns.get_level_values(0):
+                    col = data[sym]["Close"]
+                else:
+                    col = None
+                if col is not None:
+                    metrics = _compute_past_present_future(col)
+        except Exception:
+            metrics = {}
+        quotes.append({**item, **metrics})
+
+    return {
+        "group": group,
+        "as_of_utc": datetime.now(timezone.utc).isoformat(),
+        "source": "Yahoo Finance",
+        "data_mode": "delayed_or_eod",
+        "quotes": quotes,
+    }
 
 
 @router.get("/overview")
@@ -67,7 +149,7 @@ async def markets_overview():
     return {
         "as_of_utc": datetime.now(timezone.utc).isoformat(),
         "data_mode": "reference_universe",
-        "note": "Use /api/stocks/search/{symbol} to fetch live delayed/EOD price history for any symbol below.",
+        "note": "Use /api/markets/live-quotes?group=indices for live Past / Present / Future snapshots.",
         "indices": GLOBAL_INDICES,
         "exchanges": EXCHANGE_DIRECTORY,
     }
