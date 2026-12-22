@@ -13,7 +13,8 @@ import {
   downloadPdfReport, downloadCsvReport, downloadStockCsv, getTechnicals,
   type StockData, type AnalysisResult, type NewsResult, type TechnicalResult
 } from "@/lib/api"
-import { formatCurrency, formatPercent, formatMarketCap, getExchangeInfo, getMarketStatus, formatDateTime } from "@/lib/utils"
+import { formatCurrency, formatPercent, formatMarketCap, getExchangeInfo, getMarketStatus, formatDateTime, API_BASE } from "@/lib/utils"
+import ProvenanceBadge from "@/components/ProvenanceBadge"
 import PriceChart from "@/components/PriceChart"
 import MonteCarloChart from "@/components/MonteCarloChart"
 import DistributionChart from "@/components/DistributionChart"
@@ -38,8 +39,9 @@ export default function DashboardPage() {
   const [error, setError] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState("overview")
 
-  const handleSearch = useCallback(async (searchTicker?: string) => {
+  const handleSearch = useCallback(async (searchTicker?: string, overrideDays?: number) => {
     const t = (searchTicker || ticker).trim().toUpperCase()
+    const targetDays = overrideDays ?? days
     if (!t) return
 
     setLoading(true)
@@ -49,7 +51,7 @@ export default function DashboardPage() {
     try {
       const [stockRes, analysisRes, newsRes] = await Promise.all([
         searchStock(t),
-        getFullAnalysis(t, days),
+        getFullAnalysis(t, targetDays),
         getStockNews(t).catch(() => null),
       ])
       setStockData(stockRes)
@@ -86,10 +88,10 @@ export default function DashboardPage() {
           <span className="text-[11px] font-medium px-2" style={{ color: "var(--text-muted)" }}>Horizon</span>
           {[7, 14, 30, 60, 90].map(d => (
             <button key={d}
-              onClick={() => { setDays(d); if (stockData) handleSearch() }}
+              onClick={() => { setDays(d); if (stockData) handleSearch(undefined, d) }}
               className="px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
               style={days === d
-                ? { background: "var(--accent-blue)", color: "white", boxShadow: "0 2px 8px rgba(59,130,246,0.3)" }
+                ? { background: "var(--accent-blue)", color: "white" }
                 : { color: "var(--text-secondary)" }
               }
             >
@@ -166,7 +168,10 @@ export default function DashboardPage() {
                     {(() => {
                       const ex = getExchangeInfo(stockData.info.exchange, stockData.info.ticker);
                       return (
-                        <span className="text-xs px-3 py-1 rounded-full flex items-center gap-1.5 bg-white/5 border border-white/10 text-white">
+                        <span
+                          className="text-xs px-2.5 py-0.5 rounded-[4px] flex items-center gap-1.5 border"
+                          style={{ background: "var(--bg-secondary)", borderColor: "var(--border)", color: "var(--text-primary)" }}
+                        >
                           {ex.flag} {ex.name}
                         </span>
                       )
@@ -228,10 +233,19 @@ export default function DashboardPage() {
                   </div>
                   
                   <div className="flex flex-wrap justify-end gap-2 mt-2">
+                    <ProvenanceBadge source="Yahoo Finance" mode="delayed / EOD" />
                     <button onClick={() => downloadStockCsv(stockData.info.ticker)}
                       className="btn-secondary text-xs px-3 py-2 h-auto">
                       <Download size={14} /> CSV Data
                     </button>
+                    <a
+                      href={`${API_BASE}/api/reports/notebook/${encodeURIComponent(stockData.info.ticker)}?days=${days}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn-secondary text-xs px-3 py-2 h-auto"
+                    >
+                      <FileText size={14} /> .ipynb Notebook
+                    </a>
                     {analysis && technicals && (
                       <DownloadReportButton 
                         stockData={stockData} 
@@ -250,8 +264,8 @@ export default function DashboardPage() {
                   { label: "Market Cap", value: stockData.info.market_cap ? formatMarketCap(stockData.info.market_cap) : "N/A" },
                   { label: "P/E Ratio", value: stockData.info.pe_ratio?.toFixed(2) || "N/A" },
                   { label: "Beta", value: stockData.info.beta?.toFixed(2) || "N/A" },
-                  { label: "52W High", value: stockData.info.fifty_two_week_high ? formatCurrency(stockData.info.fifty_two_week_high) : "N/A" },
-                  { label: "52W Low", value: stockData.info.fifty_two_week_low ? formatCurrency(stockData.info.fifty_two_week_low) : "N/A" },
+                  { label: "52W High", value: stockData.info.fifty_two_week_high ? formatCurrency(stockData.info.fifty_two_week_high, getExchangeInfo(stockData.info.exchange, stockData.info.ticker).currency) : "N/A" },
+                  { label: "52W Low", value: stockData.info.fifty_two_week_low ? formatCurrency(stockData.info.fifty_two_week_low, getExchangeInfo(stockData.info.exchange, stockData.info.ticker).currency) : "N/A" },
                   { label: "Div Yield", value: stockData.info.dividend_yield ? formatPercent(stockData.info.dividend_yield) : "N/A" },
                 ].map(stat => (
                   <div key={stat.label} className="text-center p-3 rounded-lg" style={{ background: "var(--bg-secondary)" }}>

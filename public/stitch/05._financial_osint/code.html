@@ -1,0 +1,292 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Financial OSINT — QuantVista AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#315EAD',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EDF0FF',
+        'on-primary-container': '#001A42',
+        'secondary': '#384665',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#EAEEF5',
+        'on-secondary-container': '#172033',
+        'background': '#F7F8FA',
+        'on-background': '#172033',
+        'surface': '#FFFFFF',
+        'on-surface': '#172033',
+        'surface-container-low': '#F7F8FA',
+        'surface-container': '#F1F3F7',
+        'surface-container-high': '#EAEEF5',
+        'on-surface-variant': '#667085',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E5E9F0',
+        'positive': '#15803D',
+        'on-positive': '#FFFFFF',
+        'positive-container': '#ECFDF3',
+        'on-positive-container': '#003916',
+        'negative': '#B91C1C',
+        'on-negative': '#FFFFFF',
+        'negative-container': '#FEF2F2',
+        'on-negative-container': '#690005',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#4D2700',
+        'cinema-bg': '#070B14',
+        'cinema-surface': '#0B1220',
+        'cinema-accent': '#3B82F6',
+        'cinema-ice': '#93C5FD',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'metric': ['"Inter"', 'sans-serif'],
+        'mono': ['"Fragment Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'metric-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="mobile-backdrop" onclick="toggleMobileNav(false)" class="fixed inset-0 bg-on-surface/30 z-30 hidden lg:hidden"></div>
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 min-h-[1024px] w-60 bg-surface border-r border-outline-variant flex flex-col shrink-0 -translate-x-full lg:translate-x-0 transition-transform duration-surface-enter ease-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-[52px] px-gutter-md border-b border-outline-variant flex items-center justify-between gap-gutter-sm shrink-0">
+        <a href="#overview" class="flex items-center gap-gutter-sm min-w-0">
+          <div class="w-7 h-7 rounded-sm bg-primary flex items-center justify-center shrink-0">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2.5 11.5L6 7.5L9 9.5L13.5 4" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+              <circle cx="13.5" cy="4" r="1.4" fill="#FFFFFF"></circle>
+              <path d="M2.5 13.5H13.5" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.2" stroke-linecap="round"></path>
+            </svg>
+          </div>
+          <div class="sidebar-label flex flex-col min-w-0">
+            <span class="font-title text-title-sm text-on-surface leading-none">QuantVista</span>
+            <span class="font-mono text-mono-sm text-on-surface-variant leading-none mt-0.5">OPEN WORKSTATION</span>
+          </div>
+        </a>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" onclick="toggleSidebarCollapse()" aria-label="Toggle sidebar" class="hidden lg:inline-flex items-center justify-center w-8 h-8 bg-surface text-on-surface-variant border border-outline-variant rounded-sm hover:bg-surface-container shrink-0">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">dock_to_left</span>
+        </button>
+      </div>
+      <nav aria-label="Primary Workstation Navigation" class="flex-1 overflow-y-auto px-gutter-sm py-gutter-md flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="sidebar-section-title px-gutter-sm pb-gutter-xs"><span class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Workspace</span></div>
+          <a href="#overview" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span><span class="sidebar-label truncate">Overview</span></a>
+          <a href="#global-markets" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">public</span><span class="sidebar-label truncate">Global Markets</span></a>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="sidebar-section-title px-gutter-sm pb-gutter-xs"><span class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Intelligence</span></div>
+          <a href="#ai-copilot" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">neurology</span><span class="sidebar-label truncate">AI Copilot</span></a>
+          <a href="#financial-osint" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm bg-primary-container text-on-primary-container font-label text-label-lg"><span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">policy</span><span class="sidebar-label truncate">Financial OSINT</span></a>
+          <a href="#corporate-intel" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">domain</span><span class="sidebar-label truncate">Corporate Intelligence</span></a>
+          <a href="#ownership-graph" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">hub</span><span class="sidebar-label truncate">Ownership Graph</span></a>
+          <a href="#research-studio" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">description</span><span class="sidebar-label truncate">Research Studio</span></a>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="sidebar-section-title px-gutter-sm pb-gutter-xs"><span class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Quantitative Tools</span></div>
+          <a href="#portfolio-lab" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">pie_chart</span><span class="sidebar-label truncate">Portfolio Lab</span></a>
+          <a href="#backtesting" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">history</span><span class="sidebar-label truncate">Backtesting</span></a>
+        </div>
+      </nav>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 h-[52px] bg-surface border-b border-outline-variant px-page-margin flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <button type="button" onclick="toggleMobileNav(true)" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-8 h-8 bg-surface text-on-surface border border-outline-variant rounded-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu</span>
+          </button>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-xs min-w-0">
+            <span class="font-label text-label-lg text-on-surface-variant hidden sm:inline">Intelligence</span>
+            <span class="material-symbols-outlined text-[14px] text-on-surface-variant hidden sm:inline" aria-hidden="true">chevron_right</span>
+            <span class="font-title text-title-sm text-on-surface truncate">Financial OSINT</span>
+          </nav>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="h-8 inline-flex items-center px-gutter-md bg-surface text-on-surface border border-outline-variant rounded-sm font-label text-label-lg hover:bg-surface-container whitespace-nowrap shrink-0">Export Dossier</button>
+          <div class="w-7 h-7 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-sm">AR</div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-page-margin flex flex-col gap-gutter-lg max-w-[1600px] w-full mx-auto">
+        <!-- Entity Search Bar -->
+        <section class="bg-surface border border-outline-variant rounded p-gutter-md flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-gutter-md">
+          <div class="flex-1 flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">search</span>
+            <input type="text" value="Meridian Maritime Logistics Pte. Ltd. (UEN: 201844912K)" aria-label="Corporate OSINT search" class="w-full border-0 focus:ring-0 font-body text-body-md text-on-surface bg-transparent p-0">
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <span class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-positive-container text-on-positive-container">Registry Active</span>
+            <span class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-warning-container text-on-warning-container">2 Unverified Allegations</span>
+          </div>
+        </section>
+
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
+          <!-- Left 4 Cols: Entity Profile & UBO Summary -->
+          <article class="xl:col-span-4 bg-surface border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="border-b border-outline-variant pb-gutter-sm">
+              <div class="font-mono text-mono-sm text-on-surface-variant">SG · ACRA REGISTRY · CASE #QV-2026-089</div>
+              <h1 class="font-headline text-headline-md text-on-surface mt-1">Meridian Maritime Logistics Pte. Ltd.</h1>
+            </header>
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <div class="p-gutter-sm bg-surface-container-low border border-outline-variant rounded-sm">
+                <div class="font-label text-label-sm text-on-surface-variant">Beneficial Owners</div>
+                <div class="font-title text-title-sm text-on-surface">3 Disclosed UBOs</div>
+              </div>
+              <div class="p-gutter-sm bg-surface-container-low border border-outline-variant rounded-sm">
+                <div class="font-label text-label-sm text-on-surface-variant">Sanctions Screening</div>
+                <div class="font-title text-title-sm text-positive">0 Direct Matches</div>
+              </div>
+              <div class="p-gutter-sm bg-surface-container-low border border-outline-variant rounded-sm">
+                <div class="font-label text-label-sm text-on-surface-variant">Subsidiaries</div>
+                <div class="font-title text-title-sm text-on-surface">7 Active Entities</div>
+              </div>
+              <div class="p-gutter-sm bg-surface-container-low border border-outline-variant rounded-sm">
+                <div class="font-label text-label-sm text-on-surface-variant">Litigation Records</div>
+                <div class="font-title text-title-sm text-warning">2 Civil Filings</div>
+              </div>
+            </div>
+            <div>
+              <h2 class="font-title text-title-sm text-on-surface mb-gutter-xs">Disclosed Directors</h2>
+              <ul class="divide-y divide-outline-variant text-body-sm">
+                <li class="py-gutter-xs flex justify-between"><span>Tan Wei Ming</span><span class="font-mono text-mono-sm text-on-surface-variant">Managing Dir.</span></li>
+                <li class="py-gutter-xs flex justify-between"><span>R. Subramanian</span><span class="font-mono text-mono-sm text-on-surface-variant">Non-Exec Dir.</span></li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- Center 5 Cols: Evidence Panel (Verified vs Allegations) -->
+          <article class="xl:col-span-5 bg-surface border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+              <h2 class="font-title text-title-md text-on-surface">Evidence &amp; Provenance Log</h2>
+              <span class="font-mono text-mono-sm text-on-surface-variant">Source-Separated</span>
+            </header>
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="p-gutter-md bg-surface-container-low border border-outline-variant rounded-sm flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-sm px-gutter-xs py-0.5 rounded-sm bg-positive-container text-on-positive-container">VERIFIED FINDING</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant">ACRA Filing · 2026-09-14</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface">68.4% equity transferred to Kestrel Maritime Holdings (Cayman) per Annual Return Form AR-2026.</p>
+              </div>
+              <div class="p-gutter-md bg-surface-container-low border border-outline-variant rounded-sm flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-sm px-gutter-xs py-0.5 rounded-sm bg-positive-container text-on-positive-container">VERIFIED FINDING</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant">Customs Manifest · 2026-11-02</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface">14 bulk shipments recorded via Port Klang and Mundra Port under HS Code 7204.</p>
+              </div>
+              <div class="p-gutter-md bg-warning-container border border-outline-variant rounded-sm flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-sm px-gutter-xs py-0.5 rounded-sm bg-surface text-on-warning-container">UNVERIFIED ALLEGATION</span>
+                  <span class="font-mono text-mono-sm text-on-warning-container">Adverse Media · 2026-11-28</span>
+                </div>
+                <p class="font-body text-body-sm text-on-warning-container">Regional trade press alleges vessel transshipment overlap; awaiting primary AIS and port authority corroboration.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Right 3 Cols: Investigation Timeline & Notes -->
+          <article class="xl:col-span-3 bg-surface border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-md">
+            <h2 class="font-title text-title-md text-on-surface">Investigation Timeline</h2>
+            <div class="flex flex-col gap-gutter-sm border-l-2 border-outline-variant pl-gutter-md">
+              <div>
+                <div class="font-mono text-mono-sm text-primary">2026-12-20</div>
+                <div class="font-body text-body-sm text-on-surface">Cross-referenced Singapore &amp; Cayman registries</div>
+              </div>
+              <div>
+                <div class="font-mono text-mono-sm text-on-surface-variant">2026-11-28</div>
+                <div class="font-body text-body-sm text-on-surface">Flagged adverse media mention for review</div>
+              </div>
+              <div>
+                <div class="font-mono text-mono-sm text-on-surface-variant">2026-09-14</div>
+                <div class="font-body text-body-sm text-on-surface">Ingested ACRA Annual Return PDF</div>
+              </div>
+            </div>
+            <div class="pt-gutter-sm border-t border-outline-variant">
+              <a href="#ownership-graph" class="font-label text-label-lg text-primary hover:underline">Open in Ownership Graph →</a>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script>
+    var sidebarCollapsed = false;
+    function toggleSidebarCollapse() {
+      sidebarCollapsed = !sidebarCollapsed;
+      var sb = document.getElementById('sidebar');
+      sb.querySelectorAll('.sidebar-label, .sidebar-section-title').forEach(function(el) { el.classList.toggle('lg:hidden', sidebarCollapsed); });
+      sb.classList.toggle('w-60', !sidebarCollapsed);
+      sb.classList.toggle('w-16', sidebarCollapsed);
+    }
+    function toggleMobileNav(open) {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('mobile-backdrop').classList.toggle('hidden', !open);
+    }
+  </script>
+
+
+</body></html>

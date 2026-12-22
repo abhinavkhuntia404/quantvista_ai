@@ -4,6 +4,7 @@ Stock Router — endpoints for stock data retrieval
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import FileResponse
 from app.services.stock_service import get_stock_data, get_stock_info, get_csv_path, list_saved_data, search_tickers
+from app.middleware.security import validate_ticker
 import os
 
 router = APIRouter()
@@ -18,13 +19,14 @@ async def autocomplete(q: str = Query(..., min_length=1)):
 @router.get("/search/{ticker}")
 async def search_stock(ticker: str, period: str = Query("2y", description="Data period")):
     """Search and download stock data."""
+    safe_ticker = validate_ticker(ticker)
     try:
-        df = get_stock_data(ticker.upper(), period=period)
+        df = get_stock_data(safe_ticker, period=period)
         info = {}
         try:
-            info = get_stock_info(ticker.upper())
+            info = get_stock_info(safe_ticker)
         except Exception:
-            info = {"ticker": ticker.upper(), "name": ticker.upper()}
+            info = {"ticker": safe_ticker, "name": safe_ticker}
 
         # Convert price history for frontend
         history = []
@@ -51,11 +53,12 @@ async def search_stock(ticker: str, period: str = Query("2y", description="Data 
 @router.get("/download/{ticker}")
 async def download_csv(ticker: str, period: str = "2y"):
     """Download stock data as CSV."""
-    csv_path = get_csv_path(ticker.upper(), period)
+    safe_ticker = validate_ticker(ticker)
+    csv_path = get_csv_path(safe_ticker, period)
     if not os.path.exists(csv_path):
         # Try to download first
         try:
-            get_stock_data(ticker.upper(), period=period)
+            get_stock_data(safe_ticker, period=period)
         except Exception as e:
             raise HTTPException(status_code=404, detail=str(e))
 
@@ -63,7 +66,7 @@ async def download_csv(ticker: str, period: str = "2y"):
         return FileResponse(
             csv_path,
             media_type="text/csv",
-            filename=f"{ticker.upper()}_{period}.csv"
+            filename=f"{safe_ticker}_{period}.csv"
         )
     raise HTTPException(status_code=404, detail="CSV file not found")
 

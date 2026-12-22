@@ -1,0 +1,234 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fixed Income — QuantVista AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#315EAD',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EDF0FF',
+        'on-primary-container': '#001A42',
+        'secondary': '#384665',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#EAEEF5',
+        'on-secondary-container': '#172033',
+        'background': '#F7F8FA',
+        'on-background': '#172033',
+        'surface': '#FFFFFF',
+        'on-surface': '#172033',
+        'surface-container-low': '#F7F8FA',
+        'surface-container': '#F1F3F7',
+        'surface-container-high': '#EAEEF5',
+        'on-surface-variant': '#667085',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E5E9F0',
+        'positive': '#15803D',
+        'on-positive': '#FFFFFF',
+        'positive-container': '#ECFDF3',
+        'on-positive-container': '#003916',
+        'negative': '#B91C1C',
+        'on-negative': '#FFFFFF',
+        'negative-container': '#FEF2F2',
+        'on-negative-container': '#690005',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#4D2700',
+        'cinema-bg': '#070B14',
+        'cinema-surface': '#0B1220',
+        'cinema-accent': '#3B82F6',
+        'cinema-ice': '#93C5FD',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'metric': ['"Inter"', 'sans-serif'],
+        'mono': ['"Fragment Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'metric-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="mobile-backdrop" onclick="toggleMobileNav(false)" class="fixed inset-0 bg-on-surface/30 z-30 hidden lg:hidden"></div>
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 min-h-[1024px] w-60 bg-surface border-r border-outline-variant flex flex-col shrink-0 -translate-x-full lg:translate-x-0 transition-transform duration-surface-enter ease-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-[52px] px-gutter-md border-b border-outline-variant flex items-center justify-between gap-gutter-sm shrink-0">
+        <a href="../global-overview/GlobalOverview.html" class="flex items-center gap-gutter-sm min-w-0">
+          <div class="w-7 h-7 rounded-sm bg-primary flex items-center justify-center shrink-0">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 11.5L6 7.5L9 9.5L13.5 4" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="13.5" cy="4" r="1.4" fill="#FFFFFF"></circle></svg>
+          </div>
+          <div class="sidebar-label flex flex-col min-w-0">
+            <span class="font-title text-title-sm text-on-surface leading-none">QuantVista</span>
+            <span class="font-mono text-mono-sm text-on-surface-variant leading-none mt-0.5">OPEN WORKSTATION</span>
+          </div>
+        </a>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" onclick="toggleSidebarCollapse()" aria-label="Toggle sidebar" class="hidden lg:inline-flex items-center justify-center w-8 h-8 bg-surface text-on-surface-variant border border-outline-variant rounded-sm hover:bg-surface-container shrink-0">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">dock_to_left</span>
+        </button>
+        <button type="button" onclick="toggleMobileNav(false)" aria-label="Close navigation" class="lg:hidden inline-flex items-center justify-center w-8 h-8 bg-surface text-on-surface-variant border border-outline-variant rounded-sm">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <nav aria-label="Primary Workstation Navigation" class="flex-1 overflow-y-auto px-gutter-sm py-gutter-md flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="sidebar-section-title px-gutter-sm pb-gutter-xs"><span class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Workspace</span></div>
+          <a href="../global-overview/GlobalOverview.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span><span class="sidebar-label truncate">Overview</span></a>
+          <a href="../global-markets/GlobalMarkets.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">public</span><span class="sidebar-label truncate">Global Markets</span></a>
+          <a href="../india-markets/IndiaMarkets.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">currency_rupee</span><span class="sidebar-label truncate">India Markets</span></a>
+          <a href="FixedIncome.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm bg-primary-container text-on-primary-container font-label text-label-lg"><span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">account_balance</span><span class="sidebar-label truncate">Fixed Income</span></a>
+          <a href="../crypto/Crypto.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">token</span><span class="sidebar-label truncate">Crypto</span></a>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="sidebar-section-title px-gutter-sm pb-gutter-xs"><span class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Quantitative Tools</span></div>
+          <a href="../portfolio-lab/PortfolioLab.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">pie_chart</span><span class="sidebar-label truncate">Portfolio Lab</span></a>
+          <a href="../backtesting/Backtesting.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">history</span><span class="sidebar-label truncate">Backtesting</span></a>
+          <a href="../settings/Settings.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span><span class="sidebar-label truncate">Settings</span></a>
+        </div>
+      </nav>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 h-[52px] bg-surface border-b border-outline-variant px-page-margin flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <button type="button" onclick="toggleMobileNav(true)" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-8 h-8 bg-surface text-on-surface border border-outline-variant rounded-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu</span>
+          </button>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-xs min-w-0">
+            <span class="font-label text-label-lg text-on-surface-variant hidden sm:inline">Workspace</span>
+            <span class="material-symbols-outlined text-[14px] text-on-surface-variant hidden sm:inline" aria-hidden="true">chevron_right</span>
+            <span class="font-title text-title-sm text-on-surface truncate">Fixed Income &amp; Sovereign Yields</span>
+          </nav>
+        </div>
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <span class="hidden sm:inline-flex items-center px-2.5 h-8 bg-surface-container-low border border-outline-variant rounded-sm font-mono text-mono-sm text-secondary">US 2s10s: -14.2 bps</span>
+          <div class="w-8 h-8 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-sm">AR</div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-page-margin flex flex-col gap-gutter-lg max-w-[1600px] w-full mx-auto">
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
+          <article class="bg-surface border border-outline-variant rounded p-gutter-md">
+            <div class="flex justify-between"><span class="font-mono text-mono-sm text-on-surface-variant">US 10Y TREASURY</span><span class="font-mono text-mono-sm text-negative">-3.2 bps</span></div>
+            <div class="font-metric text-metric-lg text-on-surface tabular-nums mt-1">4.218%</div>
+            <div class="font-body text-body-sm text-on-surface-variant mt-0.5">2Y: 4.360% · 30Y: 4.442%</div>
+          </article>
+          <article class="bg-surface border border-outline-variant rounded p-gutter-md">
+            <div class="flex justify-between"><span class="font-mono text-mono-sm text-on-surface-variant">INDIA 10Y G-SEC</span><span class="font-mono text-mono-sm text-negative">-1.8 bps</span></div>
+            <div class="font-metric text-metric-lg text-on-surface tabular-nums mt-1">6.784%</div>
+            <div class="font-body text-body-sm text-on-surface-variant mt-0.5">7.10% GS 2034 · Spread +256 bps</div>
+          </article>
+          <article class="bg-surface border border-outline-variant rounded p-gutter-md">
+            <div class="flex justify-between"><span class="font-mono text-mono-sm text-on-surface-variant">GERMANY 10Y BUND</span><span class="font-mono text-mono-sm text-positive">+1.4 bps</span></div>
+            <div class="font-metric text-metric-lg text-on-surface tabular-nums mt-1">2.295%</div>
+            <div class="font-body text-body-sm text-on-surface-variant mt-0.5">UK 10Y Gilt: 4.412%</div>
+          </article>
+          <article class="bg-surface border border-outline-variant rounded p-gutter-md">
+            <div class="flex justify-between"><span class="font-mono text-mono-sm text-on-surface-variant">US IG CREDIT OAS</span><span class="font-mono text-mono-sm text-positive">-1.0 bps</span></div>
+            <div class="font-metric text-metric-lg text-on-surface tabular-nums mt-1">84 bps</div>
+            <div class="font-body text-body-sm text-on-surface-variant mt-0.5">US HY OAS: 292 bps</div>
+          </article>
+        </section>
+
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg">
+          <article class="xl:col-span-7 bg-surface border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between">
+              <h1 class="font-title text-title-md text-on-surface">Sovereign Yield Curves (US Treasury vs. India G-Sec)</h1>
+              <span class="font-mono text-mono-sm text-primary">3M – 30Y TENOR</span>
+            </header>
+            <svg viewBox="0 0 560 180" class="w-full h-48 bg-surface-container-low rounded-sm border border-outline-variant" role="img" aria-label="US and India sovereign yield curves">
+              <polyline points="40,56 120,62 200,66 300,68 420,58 520,50" fill="none" stroke="#15803D" stroke-width="2.25"></polyline>
+              <polyline points="40,108 120,118 200,126 300,122 420,114 520,108" fill="none" stroke="#315EAD" stroke-width="2.25"></polyline>
+              <text x="430" y="42" fill="#15803D" font-size="10" font-family="Fragment Mono">India G-Sec (6.78%)</text>
+              <text x="430" y="138" fill="#315EAD" font-size="10" font-family="Fragment Mono">US Treasury (4.22%)</text>
+            </svg>
+          </article>
+
+          <article class="xl:col-span-5 bg-surface border border-outline-variant rounded overflow-hidden">
+            <header class="px-gutter-lg py-gutter-sm border-b border-outline-variant"><h2 class="font-title text-title-md text-on-surface">Benchmark Bond Table</h2></header>
+            <div class="divide-y divide-outline-variant font-body text-body-sm tabular-nums">
+              <div class="px-gutter-lg py-gutter-sm flex justify-between"><span class="font-title text-title-sm">US 2Y Note</span><span class="font-mono">4.360% (-2.1 bps)</span></div>
+              <div class="px-gutter-lg py-gutter-sm flex justify-between"><span class="font-title text-title-sm">US 10Y Note</span><span class="font-mono">4.218% (-3.2 bps)</span></div>
+              <div class="px-gutter-lg py-gutter-sm flex justify-between"><span class="font-title text-title-sm">India 10Y G-Sec</span><span class="font-mono">6.784% (-1.8 bps)</span></div>
+              <div class="px-gutter-lg py-gutter-sm flex justify-between"><span class="font-title text-title-sm">Japan 10Y JGB</span><span class="font-mono">1.062% (+0.8 bps)</span></div>
+              <div class="px-gutter-lg py-gutter-sm flex justify-between"><span class="font-title text-title-sm">UK 10Y Gilt</span><span class="font-mono">4.412% (+1.1 bps)</span></div>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script>
+    function toggleMobileNav(open) {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('mobile-backdrop').classList.toggle('hidden', !open);
+    }
+    function toggleSidebarCollapse() {
+      const s = document.getElementById('sidebar');
+      s.classList.toggle('w-60');
+      s.classList.toggle('w-16');
+      s.querySelectorAll('.sidebar-label, .sidebar-section-title').forEach(el => el.classList.toggle('hidden'));
+    }
+  </script>
+
+
+</body></html>

@@ -1,129 +1,76 @@
-<p align="center">
-  <img src="public/logo.png" alt="QuantVista AI" width="80" height="80" style="border-radius: 16px;" />
-</p>
+# QuantVista AI
 
-<h1 align="center">QuantVista AI</h1>
+**100% Free, Open-Source Quantitative Research & Financial Intelligence Workstation**
 
-<p align="center">
-  <strong>AI-Powered Financial Research & Quantitative Analytics Platform</strong>
-</p>
-
-<p align="center">
-  <a href="https://quantvista-kappa.vercel.app">Live Demo</a> •
-  <a href="#features">Features</a> •
-  <a href="#tech-stack">Tech Stack</a> •
-  <a href="#getting-started">Getting Started</a>
-</p>
+QuantVista AI is an institutional-style financial research workstation built for analysts, students, developers, and independent investors. It is **not** a stock prediction service or investment advisor — it is an open-source quantitative modeling and market intelligence platform under the **Apache-2.0 License**, with zero paywalls, no Pro/Premium tiers, and full self-hosting support.
 
 ---
 
-## Overview
+## Current Capabilities (v5.0 Open-Source Workstation)
 
-QuantVista AI is an institutional-grade quantitative research platform that combines **AI, statistics, and financial engineering** to help users make better-informed financial decisions. It is **not** a stock prediction tool — it's a research platform focused on:
+- **v2.0 — Core Quant & Stitch Shell:** Monte Carlo, GBM, VaR/CVaR, Sharpe/Sortino, technicals, fundamentals, PDF/CSV exports, light-first Stitch design system (`#F7F8FA` / `#FFFFFF` / `#315EAD`), Apache-2.0 license, multi-stage Docker, Render/Vercel configs, and GitHub Actions CI.
+- **v2.5 — Universal Market Data Registry (`/api/providers/*`):** Transparent health & catalog endpoints tracking active (`yahoo`, optional `fmp`) and planned (`stooq`, `coingecko`, `fred`, `rbi_india`) adapters.
+- **v3.0 — Global Markets, India, Commodities & Macro (`/api/markets/*`):** Unified reference universes for India (`NSE`, `BSE`, `MCX`, `NCDEX`), global exchanges, metals/energy/agriculture commodities, FX, sovereign yields, and crypto — with dedicated Next.js pages (`/dashboard/markets`, `/dashboard/commodities`, `/dashboard/macro`).
+- **v3.5 — Quant Lab (`/api/quant/*` & `/dashboard/quant-lab`):** Black-Scholes European option pricing & Greeks (`delta`, `gamma`, `theta`, `vega`, `rho`), SMA crossover backtesting vs. buy-and-hold, and EWMA/historical stress testing.
+- **v4.0 — Local-First AI Copilot (`/api/copilot/*` & `/dashboard/copilot`):** Provider-independent **Ollama** adapter (`OLLAMA_MODEL=qwen2.5:7b-instruct`) grounded in real quant outputs, with honest deterministic fallback when Ollama isn't running locally.
+- **v5.0 — Financial OSINT Division (`/api/osint/*` & `/dashboard/osint`):** Lawful public-record source registry (GLEIF, SEC EDGAR, OpenCorporates, OpenSanctions, MCA/SEBI/RBI, UK Companies House, ICIJ) and provenance-tracked entity relationship graph (`source`, `retrieved_at`, `confidence`, `verification_status`), with strict corporate-only guardrails.
 
-- **Quantitative Finance** — Monte Carlo simulations, Geometric Brownian Motion
-- **Risk Management** — VaR, CVaR, Sharpe Ratio, Maximum Drawdown
-- **Fundamental Analysis** — P/E, Market Cap, Dividend Yields, Financial Ratios
-- **Technical Analysis** — RSI, MACD, Bollinger Bands, Moving Averages
-- **AI-Generated Research** — Natural language investment theses from quantitative models
-- **Portfolio Analytics** — Correlation matrices, diversification scoring
-- **News Intelligence** — Real-time financial news aggregation
+## Data Honesty & Infrastructure Notes
 
-## Features
+- **Default Market Data Provider:** Yahoo Finance (`yfinance`) — **delayed / end-of-day** data, free with no API key required. Optional Financial Modeling Prep (`FMP_API_KEY`) adapter is included.
+- **AI Research Status:** Current insights are deterministic/model-driven narrative summaries generated from quantitative outputs. Full local **Ollama** open-weight LLM integration with tool calling & RAG is planned on the roadmap.
+- **Hosting Limits:** Free tiers on Render, Vercel, and PostgreSQL providers have cold starts, sleep timers, and rate limits. These are hosting provider constraints, not artificial feature gates.
 
-| Feature | Description |
-|---------|-------------|
-| 🧠 AI Research | Neural network-generated investment analysis with probabilistic insights |
-| 📊 Monte Carlo Engine | 10,000+ stochastic simulations for price probability distributions |
-| 🛡️ Risk Intelligence | VaR, CVaR, Sharpe Ratio, Sortino Ratio, Beta, Max Drawdown |
-| 📈 Technical Dashboard | RSI, MACD, Bollinger Bands, SMA/EMA with signal generation |
-| 💼 Portfolio Analytics | Multi-asset correlation, diversification scoring, weight optimization |
-| 📄 PDF Reports | Institutional-grade A4 research reports (downloadable) |
-| ⭐ Watchlist | Track stocks with real-time price updates |
-| 🎓 Academy | Video masterclasses and historical case studies |
-| 🌗 Dark/Light Theme | Premium dark-first design with smooth theme switching |
-| 🔐 Authentication | Google OAuth via NextAuth.js |
+---
 
-## Tech Stack
+## Quick Start (Local Development)
 
-### Frontend
-- **Next.js 16** — React framework with App Router
-- **TypeScript** — Type-safe development
-- **Tailwind CSS 4** — Utility-first styling
-- **Framer Motion** — Smooth animations and page transitions
-- **Recharts / Plotly.js** — Interactive financial charts
-- **Radix UI** — Accessible component primitives
-- **Lucide Icons** — Premium icon library
-
-### Backend
-- **Python / FastAPI** — High-performance REST API
-- **Yahoo Finance API** — Real-time market data
-- **NumPy / SciPy** — Quantitative computations
-- **Pandas** — Data analysis and manipulation
-
-### Infrastructure
-- **Vercel** — Frontend hosting with edge deployment
-- **Render** — Backend API hosting
-- **Prisma + PostgreSQL** — Database ORM
-- **Upstash Redis** — Session caching
-- **NextAuth.js** — Authentication (Google OAuth)
-
-## Design Philosophy
-
-The UI is inspired by the best elements of **Apple**, **Bloomberg Terminal**, **Stripe Dashboard**, and **Linear** — combining:
-
-- 🖤 Premium dark-first glassmorphism design
-- ✨ Animated aurora background effects
-- 📐 Clean typography with Inter font family
-- 🎯 Data-rich but clutter-free layouts
-- 💫 Smooth micro-animations via Framer Motion
-- 🏗️ Enterprise SaaS layout with collapsible sidebar
-
-## Getting Started
-
-### Prerequisites
-- Node.js 18+
-- Python 3.9+
-- PostgreSQL database
-
-### Frontend Setup
+### 1. Clone & Configure Environment
 ```bash
-# Install dependencies
-npm install
-
-# Set up environment variables
 cp .env.example .env.local
-# Edit .env.local with your credentials
-
-# Run development server
-npm run dev
 ```
 
-### Backend Setup
+### 2. Run Backend (FastAPI)
 ```bash
 cd backend
+python -m venv .venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python main.py
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+API docs: `http://localhost:8000/docs` · Health check: `http://localhost:8000/health`
+
+### 3. Run Frontend (Next.js)
+```bash
+npm install
+npm run dev
+```
+Open `http://localhost:3000`.
+
+### 4. Run with Docker Compose
+```bash
+docker compose up --build
 ```
 
-### Environment Variables
-```
-DATABASE_URL=          # PostgreSQL connection string
-NEXTAUTH_SECRET=       # Random secret for NextAuth
-NEXTAUTH_URL=          # http://localhost:3000
-GOOGLE_CLIENT_ID=      # Google OAuth client ID
-GOOGLE_CLIENT_SECRET=  # Google OAuth client secret
-NEXT_PUBLIC_API_URL=   # Backend API URL
-UPSTASH_REDIS_REST_URL=
-UPSTASH_REDIS_REST_TOKEN=
-```
+---
+
+## Hosting & Deployment
+
+| Layer | Recommended Host | Config File |
+|---|---|---|
+| Frontend | Vercel | `vercel.json` |
+| Backend API | Render / Railway / Fly.io | `render.yaml` / `Dockerfile.backend` |
+| Database (optional) | PostgreSQL (Neon / Supabase) | `prisma/schema.prisma` |
+| Cache (optional) | Upstash Redis | `src/lib/redis.ts` |
+
+Set `ALLOWED_ORIGINS` on the backend to your exact frontend domain (e.g. `https://your-app.vercel.app`) and `NEXT_PUBLIC_API_URL` on the frontend to your deployed backend URL.
+
+---
 
 ## Disclaimer
 
-QuantVista AI provides financial modeling software and data analytics for **informational and educational purposes only**. We are not a registered investment advisor. The information provided does not constitute financial advice. Trading involves significant risk of loss. Past performance is not indicative of future results. Always consult a licensed financial professional before making investment decisions.
+QuantVista AI is provided for informational, research, and educational purposes only. It does not constitute financial, investment, legal, or tax advice. Past performance does not guarantee future results.
 
 ---
 
-<p align="center">
-  Built with ❤️ by <a href="https://github.com/abhinavkhuntia404">Abhinav Khuntia</a>
-</p>
+Built by [Abhinav Khuntia](https://github.com/abhinavkhuntia404) · Open Source (Apache-2.0)

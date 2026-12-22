@@ -17,7 +17,7 @@ const fadeInUp = {
   hidden: { opacity: 0, y: 24 },
   visible: (i: number) => ({
     opacity: 1, y: 0,
-    transition: { delay: i * 0.08, duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }
+    transition: { delay: i * 0.08, duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] as const }
   }),
 }
 
@@ -27,7 +27,7 @@ const staggerContainer = {
 }
 
 const CAPABILITIES = [
-  { icon: Brain, title: "AI-Powered Research", desc: "Neural networks digest thousands of data points to generate institutional-grade investment theses and probabilistic insights.", color: "var(--accent-purple)", gradient: "from-purple-500/10 to-violet-500/10" },
+  { icon: Brain, title: "Local-First AI Copilot", desc: "Connect local open-weight models via Ollama grounded in real quantitative outputs — zero telemetry, zero paywalls.", color: "var(--accent-purple)", gradient: "from-purple-500/10 to-violet-500/10" },
   { icon: LineChart, title: "Monte Carlo Engine", desc: "Run 10,000+ stochastic simulations instantly. Visualize probability distributions of future asset prices with confidence intervals.", color: "var(--accent-blue)", gradient: "from-blue-500/10 to-cyan-500/10" },
   { icon: Shield, title: "Risk Intelligence", desc: "Calculate VaR, CVaR, Sharpe Ratios, maximum drawdown, and beta — all in real-time with institutional precision.", color: "var(--accent-emerald)", gradient: "from-emerald-500/10 to-teal-500/10" },
   { icon: Target, title: "PDF Reports", desc: "Generate gorgeous, branded A4 research reports instantly — technicals, fundamentals, and risk analysis ready for board meetings.", color: "var(--accent-amber)", gradient: "from-amber-500/10 to-orange-500/10" },

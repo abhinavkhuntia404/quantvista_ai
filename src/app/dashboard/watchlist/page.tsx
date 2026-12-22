@@ -31,13 +31,15 @@ export default function WatchlistPage() {
       const data: StockData = await searchStock(t)
       const info = data.info
       const ex = getExchangeInfo(info.exchange, info.ticker)
-      const change = info.previous_close ? info.current_price - info.previous_close : 0
-      const changePct = info.previous_close ? change / info.previous_close : 0
+      const currentPrice = info.current_price ?? data.history.at(-1)?.close ?? 0
+      const previousClose = info.previous_close ?? currentPrice
+      const change = previousClose ? currentPrice - previousClose : 0
+      const changePct = previousClose ? change / previousClose : 0
 
       setWatchlist(prev => [...prev, {
         ticker: info.ticker,
         name: info.name,
-        price: info.current_price,
+        price: currentPrice,
         change,
         changePct,
         currency: ex.currency,

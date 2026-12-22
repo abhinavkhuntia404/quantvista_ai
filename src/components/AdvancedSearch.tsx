@@ -146,14 +146,14 @@ export default function AdvancedSearch({ onSelect, initialTicker = "" }: Advance
                   {recentSearches.map((s, idx) => (
                     <div
                       key={`recent-${s.id}`}
-                      className="flex items-center justify-between p-3 rounded-lg cursor-pointer transition-colors hover:bg-white/5"
+                      className="flex items-center justify-between p-3 rounded-lg cursor-pointer transition-colors hover:bg-black/5 dark:hover:bg-white/5"
                       onClick={() => handleSelect(s.ticker || s.query)}
                     >
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style={{ background: "rgba(255,255,255,0.05)" }}>
                           <Clock size={16} />
                         </div>
-                        <div className="font-semibold text-sm truncate text-white">{s.ticker || s.query}</div>
+                        <div className="font-semibold text-sm truncate" style={{ color: "var(--text-primary)" }}>{s.ticker || s.query}</div>
                       </div>
                     </div>
                   ))}
@@ -168,7 +168,7 @@ export default function AdvancedSearch({ onSelect, initialTicker = "" }: Advance
                     return (
                       <div
                         key={`${s.symbol}-${idx}`}
-                        className={`flex items-center justify-between p-3 rounded-lg cursor-pointer transition-colors ${isActive ? 'bg-blue-500/15' : 'hover:bg-white/5'}`}
+                        className={`flex items-center justify-between p-3 rounded-lg cursor-pointer transition-colors ${isActive ? 'bg-blue-500/15' : 'hover:bg-black/5 dark:hover:bg-white/5'}`}
                         onMouseEnter={() => setActiveIndex(idx)}
                         onClick={() => handleSelect(s.symbol)}
                       >
@@ -178,7 +178,7 @@ export default function AdvancedSearch({ onSelect, initialTicker = "" }: Advance
                             {getIcon(s.type)}
                           </div>
                           <div className="overflow-hidden">
-                            <div className="font-semibold text-sm truncate text-white">{s.symbol}</div>
+                            <div className="font-semibold text-sm truncate" style={{ color: "var(--text-primary)" }}>{s.symbol}</div>
                             <div className="text-xs truncate" style={{ color: "var(--text-secondary)" }}>{s.shortname}</div>
                           </div>
                         </div>

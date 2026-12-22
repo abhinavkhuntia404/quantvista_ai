@@ -1,0 +1,914 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuantVista AI — Global Financial Intelligence Workstation</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#315EAD',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EDF0FF',
+        'on-primary-container': '#001A42',
+        'secondary': '#384665',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#EAEEF5',
+        'on-secondary-container': '#172033',
+        'background': '#F7F8FA',
+        'on-background': '#172033',
+        'surface': '#FFFFFF',
+        'on-surface': '#172033',
+        'surface-container-low': '#F7F8FA',
+        'surface-container': '#F1F3F7',
+        'surface-container-high': '#EAEEF5',
+        'on-surface-variant': '#667085',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E5E9F0',
+        'positive': '#15803D',
+        'on-positive': '#FFFFFF',
+        'positive-container': '#ECFDF3',
+        'on-positive-container': '#003916',
+        'negative': '#B91C1C',
+        'on-negative': '#FFFFFF',
+        'negative-container': '#FEF2F2',
+        'on-negative-container': '#690005',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#4D2700',
+        'cinema-bg': '#070B14',
+        'cinema-surface': '#0B1220',
+        'cinema-accent': '#3B82F6',
+        'cinema-ice': '#93C5FD',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'metric': ['"Inter"', 'sans-serif'],
+        'mono': ['"Fragment Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'metric-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @keyframes sweep {
+      0% { transform: translateX(-120%); }
+      100% { transform: translateX(220%); }
+    }
+    .light-sweep {
+      animation: sweep 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .light-sweep { animation: none !important; }
+      * { scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+
+  <!-- CINEMATIC INTRO OVERLAY (Triggered on demand or via Replay Intro; skips cleanly on reduced motion) -->
+  <div id="cinematic-intro" hidden class="fixed inset-0 z-50 bg-cinema-bg text-white flex flex-col justify-between overflow-hidden" role="dialog" aria-modal="true" aria-label="QuantVista AI Cinematic Introduction">
+    <canvas id="intro-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+    <!-- Intro Top Bar -->
+    <div class="relative z-10 flex items-center justify-between px-6 py-4 border-b border-white/10">
+      <div class="flex items-center gap-3">
+        <div class="w-7 h-7 rounded-sm bg-primary flex items-center justify-center">
+          <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M2 13L6.5 8.5L9.5 11L15.5 4.5" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+            <circle cx="15.5" cy="4.5" r="1.5" fill="#FFFFFF"></circle>
+          </svg>
+        </div>
+        <span class="font-title text-title-sm tracking-tight text-white">QUANTVISTA AI</span>
+        <span id="intro-scene-badge" class="font-mono text-mono-sm text-cinema-ice bg-white/5 border border-white/10 px-2 py-0.5 rounded-sm">SCENE 01 / 05</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="toggleIntroPlay()" id="intro-play-btn" class="h-8 px-3 inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/15 border border-white/15 rounded-sm font-label text-label-lg text-white">
+          <span class="material-symbols-outlined text-[16px]" id="intro-play-icon" aria-hidden="true">pause</span>
+          <span id="intro-play-label">Pause</span>
+        </button>
+        <button type="button" onclick="closeIntro()" class="h-8 px-3 inline-flex items-center gap-1.5 bg-primary hover:bg-primary/90 rounded-sm font-label text-label-lg text-white">
+          <span>Skip Intro</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Intro Center Stage -->
+    <div class="relative z-10 flex-1 flex flex-col items-center justify-center px-6 text-center max-w-4xl mx-auto">
+      <div id="intro-stage-visual" class="w-full max-w-2xl mb-6 flex items-center justify-center min-h-[220px]">
+        <!-- Dynamic SVG per scene injected by JS -->
+      </div>
+      <p id="intro-kicker" class="font-mono text-mono-sm uppercase tracking-widest text-cinema-ice mb-2">00:00 — 00:04 · DATA AWAKENING</p>
+      <h2 id="intro-headline" class="font-headline text-2xl sm:text-4xl font-semibold tracking-tight text-white">THE WORLD MOVES THROUGH DATA.</h2>
+      <p id="intro-subline" class="font-body text-body-md text-white/75 mt-2 max-w-xl">A single signal expands into a global network of connected market telemetry.</p>
+    </div>
+
+    <!-- Intro Timeline Scrubber -->
+    <div class="relative z-10 px-6 py-4 border-t border-white/10 bg-cinema-bg/80">
+      <div class="max-w-5xl mx-auto flex flex-col gap-2">
+        <div class="w-full h-1 bg-white/15 rounded-full overflow-hidden">
+          <div id="intro-progress-bar" class="h-full bg-cinema-accent transition-all duration-300" style="width: 20%"></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="jumpToScene(0)" data-scene-btn="0" class="px-2.5 py-1 rounded-sm font-mono text-mono-sm bg-primary text-white">01 Awakening</button>
+            <button type="button" onclick="jumpToScene(1)" data-scene-btn="1" class="px-2.5 py-1 rounded-sm font-mono text-mono-sm bg-white/5 text-white/70 hover:text-white">02 Global</button>
+            <button type="button" onclick="jumpToScene(2)" data-scene-btn="2" class="px-2.5 py-1 rounded-sm font-mono text-mono-sm bg-white/5 text-white/70 hover:text-white">03 Ecosystem</button>
+            <button type="button" onclick="jumpToScene(3)" data-scene-btn="3" class="px-2.5 py-1 rounded-sm font-mono text-mono-sm bg-white/5 text-white/70 hover:text-white">04 Intelligence</button>
+            <button type="button" onclick="jumpToScene(4)" data-scene-btn="4" class="px-2.5 py-1 rounded-sm font-mono text-mono-sm bg-white/5 text-white/70 hover:text-white">05 Brand Reveal</button>
+          </div>
+          <span id="intro-timecode" class="font-mono text-mono-sm text-white/70 tabular-nums">00:02 / 00:27</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP NAVIGATION -->
+  <header class="sticky top-0 z-30 h-[56px] bg-surface/95 border-b border-outline-variant px-page-margin">
+    <div class="max-w-[1440px] mx-auto h-full flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md min-w-0">
+        <a href="#top" class="flex items-center gap-gutter-sm shrink-0">
+          <div class="w-7 h-7 rounded-sm bg-primary flex items-center justify-center shrink-0">
+            <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M2 13L6.5 8.5L9.5 11L15.5 4.5" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+              <circle cx="15.5" cy="4.5" r="1.5" fill="#FFFFFF"></circle>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-title text-title-sm text-on-surface leading-tight tracking-tight">QuantVista AI</span>
+            <span class="font-mono text-mono-sm text-on-surface-variant leading-none">OPEN WORKSTATION</span>
+          </div>
+        </a>
+        <nav aria-label="Primary" class="hidden lg:flex items-center gap-gutter-lg ml-gutter-lg">
+          <a href="#markets" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface">Markets</a>
+          <a href="#quant" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface">Quant Research</a>
+          <a href="#osint" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface">Financial OSINT</a>
+          <a href="#copilot" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface">AI Copilot</a>
+          <a href="#open-source" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface">Open Source</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="openIntro()" class="h-8 inline-flex items-center gap-1.5 px-gutter-sm sm:px-gutter-md bg-surface text-on-surface border border-outline-variant rounded-sm font-label text-label-lg hover:bg-surface-container whitespace-nowrap shrink-0">
+          <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">play_circle</span>
+          <span>Watch Intro</span>
+        </button>
+        <a data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="../global-overview/GlobalOverview.html" class="h-8 inline-flex items-center gap-1.5 px-gutter-sm sm:px-gutter-md bg-primary text-on-primary rounded-sm font-label text-label-lg hover:bg-primary/90 whitespace-nowrap shrink-0">
+          <span>Enter Workstation</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO SECTION -->
+    <section class="relative bg-surface border-b border-outline-variant overflow-hidden">
+      <!-- Subtle Technical Grid Backdrop -->
+      <div class="absolute inset-0 pointer-events-none opacity-45" aria-hidden="true">
+        <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="hero-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+              <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#E5E9F0" stroke-width="1"></path>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#hero-grid)"></rect>
+        </svg>
+      </div>
+
+      <div class="relative max-w-[1440px] mx-auto px-page-margin py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+          <div class="inline-flex items-center gap-gutter-sm self-start px-gutter-sm py-1 bg-surface-container-low border border-outline-variant rounded-sm">
+            <span class="w-2 h-2 rounded-full bg-positive" aria-hidden="true"></span>
+            <span class="font-mono text-mono-sm text-secondary">FEED OK · 14:40 UTC · ILLUSTRATIVE TELEMETRY</span>
+          </div>
+
+          <h1 class="font-headline text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-tight text-on-surface leading-tight">
+            Understand the world through financial intelligence.
+          </h1>
+
+          <p class="font-body text-base text-on-surface-variant max-w-2xl leading-relaxed">
+            Global markets, quantitative research and financial OSINT. One open-source intelligence platform built with institutional density and zero subscription gates.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+            <a href="../global-overview/GlobalOverview.html" class="h-10 inline-flex items-center gap-2 px-5 bg-primary text-on-primary rounded-sm font-label text-label-lg hover:bg-primary/90 whitespace-nowrap">
+              <span>Explore QuantVista</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">terminal</span>
+            </a>
+            <a href="#open-source" class="h-10 inline-flex items-center gap-2 px-5 bg-surface text-on-surface border border-outline-variant rounded-sm font-label text-label-lg hover:bg-surface-container whitespace-nowrap">
+              <span>Explore Open Source</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">code</span>
+            </a>
+            <button type="button" onclick="openIntro()" class="h-10 inline-flex items-center gap-2 px-4 bg-primary-container text-on-primary-container rounded-sm font-label text-label-lg hover:bg-primary-container/80 whitespace-nowrap">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">movie</span>
+              <span>Play 27s Intro</span>
+            </button>
+          </div>
+
+          <!-- Key Market Telemetry Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm pt-gutter-md border-t border-outline-variant mt-gutter-xs">
+            <div class="bg-surface-container-low border border-outline-variant rounded-sm p-gutter-sm">
+              <div class="font-mono text-mono-sm text-on-surface-variant">NIFTY 50 · NSE</div>
+              <div class="font-title text-title-md text-on-surface tabular-nums mt-0.5">24,812.40</div>
+              <div class="font-mono text-mono-sm text-positive tabular-nums">+0.68%</div>
+            </div>
+            <div class="bg-surface-container-low border border-outline-variant rounded-sm p-gutter-sm">
+              <div class="font-mono text-mono-sm text-on-surface-variant">S&amp;P 500 · NYSE</div>
+              <div class="font-title text-title-md text-on-surface tabular-nums mt-0.5">6,048.15</div>
+              <div class="font-mono text-mono-sm text-positive tabular-nums">+0.42%</div>
+            </div>
+            <div class="bg-surface-container-low border border-outline-variant rounded-sm p-gutter-sm">
+              <div class="font-mono text-mono-sm text-on-surface-variant">XAU / USD · SPOT</div>
+              <div class="font-title text-title-md text-on-surface tabular-nums mt-0.5">$2,684.50</div>
+              <div class="font-mono text-mono-sm text-positive tabular-nums">+0.91%</div>
+            </div>
+            <div class="bg-surface-container-low border border-outline-variant rounded-sm p-gutter-sm">
+              <div class="font-mono text-mono-sm text-on-surface-variant">US 10Y · YIELD</div>
+              <div class="font-title text-title-md text-on-surface tabular-nums mt-0.5">4.218%</div>
+              <div class="font-mono text-mono-sm text-negative tabular-nums">-3.2 bps</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Interactive Workstation Preview Card -->
+        <div class="lg:col-span-5">
+          <div data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-variant rounded-md shadow-sm overflow-hidden">
+            <div class="px-gutter-md py-gutter-sm bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-secondary">QUANTVISTA WORKSTATION · LIVE PREVIEW</span>
+              <span class="font-mono text-mono-sm text-primary">8 MODULES</span>
+            </div>
+            <div class="p-gutter-md flex flex-col gap-gutter-md">
+              <!-- Global Network + Equity Curve SVG -->
+              <svg viewBox="0 0 420 190" class="w-full h-44 bg-cinema-surface rounded-sm border border-outline-variant" role="img" aria-label="Global financial network and market telemetry visualization">
+                <g stroke="#1E293B" stroke-width="0.75">
+                  <line x1="0" y1="45" x2="420" y2="45"></line><line x1="0" y1="95" x2="420" y2="95"></line><line x1="0" y1="145" x2="420" y2="145"></line>
+                  <line x1="105" y1="0" x2="105" y2="190"></line><line x1="210" y1="0" x2="210" y2="190"></line><line x1="315" y1="0" x2="315" y2="190"></line>
+                </g>
+                <!-- Data Arcs -->
+                <path d="M90,68 Q155,28 205,58" fill="none" stroke="#315EAD" stroke-width="1.5" stroke-dasharray="3 3"></path>
+                <path d="M205,58 Q255,42 292,98" fill="none" stroke="#60A5FA" stroke-width="1.5"></path>
+                <path d="M292,98 Q335,88 362,72" fill="none" stroke="#315EAD" stroke-width="1.5"></path>
+                <path d="M90,68 Q220,140 338,118" fill="none" stroke="#38BDF8" stroke-width="1" opacity="0.6"></path>
+                <!-- Financial Hubs -->
+                <circle cx="90" cy="68" r="4" fill="#60A5FA"></circle><text x="72" y="84" fill="#E2E8F0" font-size="9" font-family="Fragment Mono">NYC</text>
+                <circle cx="205" cy="58" r="4" fill="#60A5FA"></circle><text x="195" y="48" fill="#E2E8F0" font-size="9" font-family="Fragment Mono">LDN</text>
+                <circle cx="292" cy="98" r="5" fill="#93C5FD"></circle><text x="278" y="114" fill="#FFFFFF" font-size="9" font-family="Fragment Mono">BOM</text>
+                <circle cx="338" cy="118" r="3.5" fill="#60A5FA"></circle><text x="328" y="133" fill="#E2E8F0" font-size="9" font-family="Fragment Mono">SIN</text>
+                <circle cx="362" cy="72" r="4" fill="#60A5FA"></circle><text x="352" y="62" fill="#E2E8F0" font-size="9" font-family="Fragment Mono">TYO</text>
+                <!-- Overlay Sparkline -->
+                <polyline points="20,168 65,160 110,164 155,148 200,152 245,134 290,138 335,120 398,112" fill="none" stroke="#22C55E" stroke-width="1.75"></polyline>
+              </svg>
+
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <a href="../global-markets/GlobalMarkets.html" class="p-gutter-sm bg-surface-container-low hover:bg-primary-container border border-outline-variant rounded-sm transition-colors">
+                  <div class="font-title text-title-sm text-on-surface">02. Global Markets</div>
+                  <div class="font-body text-body-sm text-on-surface-variant">13 countries · Equities &amp; FX</div>
+                </a>
+                <a href="../quant-research/QuantResearch.html" class="p-gutter-sm bg-surface-container-low hover:bg-primary-container border border-outline-variant rounded-sm transition-colors">
+                  <div class="font-title text-title-sm text-on-surface">07. Quant Research</div>
+                  <div class="font-body text-body-sm text-on-surface-variant">Monte Carlo · VaR · Backtest</div>
+                </a>
+                <a href="../financial-osint/FinancialOSINT.html" class="p-gutter-sm bg-surface-container-low hover:bg-primary-container border border-outline-variant rounded-sm transition-colors">
+                  <div class="font-title text-title-sm text-on-surface">05. Financial OSINT</div>
+                  <div class="font-body text-body-sm text-on-surface-variant">UBO discovery · Evidence log</div>
+                </a>
+                <a href="../ai-copilot/AICopilot.html" class="p-gutter-sm bg-surface-container-low hover:bg-primary-container border border-outline-variant rounded-sm transition-colors">
+                  <div class="font-title text-title-sm text-on-surface">04. AI Copilot</div>
+                  <div class="font-body text-body-sm text-on-surface-variant">Cited tools · Local LLM ready</div>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION A — GLOBAL MARKETS -->
+    <section id="markets" class="max-w-[1440px] mx-auto px-page-margin py-14 border-b border-outline-variant">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-md mb-gutter-xl">
+        <div>
+          <span class="font-mono text-mono-sm text-primary uppercase">Section 01 · Global Markets</span>
+          <h2 class="font-headline text-headline-lg text-on-surface mt-1">One world. Every market.</h2>
+          <p class="font-body text-body-md text-on-surface-variant mt-1 max-w-2xl">Cross-asset coverage across Indian and international equities, commodities, FX, sovereign yields, and digital assets.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Market regions">
+          <button type="button" onclick="selectRegion(&#39;india&#39;)" data-region="india" class="region-tab h-8 px-3 rounded-sm font-label text-label-lg bg-primary-container text-on-primary-container">India</button>
+          <button type="button" onclick="selectRegion(&#39;americas&#39;)" data-region="americas" class="region-tab h-8 px-3 rounded-sm font-label text-label-lg bg-surface border border-outline-variant text-on-surface-variant hover:text-on-surface">Americas</button>
+          <button type="button" onclick="selectRegion(&#39;europe&#39;)" data-region="europe" class="region-tab h-8 px-3 rounded-sm font-label text-label-lg bg-surface border border-outline-variant text-on-surface-variant hover:text-on-surface">Europe</button>
+          <button type="button" onclick="selectRegion(&#39;asia&#39;)" data-region="asia" class="region-tab h-8 px-3 rounded-sm font-label text-label-lg bg-surface border border-outline-variant text-on-surface-variant hover:text-on-surface">Asia</button>
+          <button type="button" onclick="selectRegion(&#39;commodities&#39;)" data-region="commodities" class="region-tab h-8 px-3 rounded-sm font-label text-label-lg bg-surface border border-outline-variant text-on-surface-variant hover:text-on-surface">Commodities</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+        <div class="lg:col-span-7 bg-surface border border-outline-variant rounded p-gutter-lg flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-gutter-md">
+            <span id="region-map-title" class="font-title text-title-md text-on-surface">Active Hub: Mumbai (NSE / BSE) &amp; GIFT City</span>
+            <span class="font-mono text-mono-sm text-positive">SESSION OPEN</span>
+          </div>
+          <svg viewBox="0 0 640 240" class="w-full h-56 bg-surface-container-low rounded-sm border border-outline-variant" role="img" aria-label="Interactive global market coverage map">
+            <g stroke="#CBD5E1" stroke-width="0.6" stroke-dasharray="2 2">
+              <line x1="0" y1="60" x2="640" y2="60"></line><line x1="0" y1="120" x2="640" y2="120"></line><line x1="0" y1="180" x2="640" y2="180"></line>
+              <line x1="160" y1="0" x2="160" y2="240"></line><line x1="320" y1="0" x2="320" y2="240"></line><line x1="480" y1="0" x2="480" y2="240"></line>
+            </g>
+            <!-- Stylized Continents -->
+            <path d="M70,55 L175,48 L195,95 L140,120 L85,105 Z" fill="#EAEEF5" stroke="#CBD5E1"></path>
+            <path d="M145,130 L205,135 L195,205 L150,210 Z" fill="#EAEEF5" stroke="#CBD5E1"></path>
+            <path d="M275,48 L360,45 L355,88 L280,92 Z" fill="#EAEEF5" stroke="#CBD5E1"></path>
+            <path d="M285,102 L360,105 L348,192 L292,185 Z" fill="#EAEEF5" stroke="#CBD5E1"></path>
+            <path d="M370,48 L545,52 L530,130 L425,135 L385,100 Z" fill="#EAEEF5" stroke="#CBD5E1"></path>
+            <path d="M485,158 L560,162 L550,205 L485,200 Z" fill="#EAEEF5" stroke="#CBD5E1"></path>
+            <!-- Connection Arcs -->
+            <path d="M155,78 Q230,35 302,68" fill="none" stroke="#315EAD" stroke-width="1.25" stroke-dasharray="3 3"></path>
+            <path d="M302,68 Q375,55 438,108" fill="none" stroke="#315EAD" stroke-width="1.5"></path>
+            <path d="M438,108 Q490,95 535,82" fill="none" stroke="#315EAD" stroke-width="1.25"></path>
+            <!-- Hubs -->
+            <circle cx="155" cy="78" r="5" fill="#315EAD"></circle><text x="132" y="94" fill="#172033" font-size="10" font-family="Fragment Mono">New York</text>
+            <circle cx="302" cy="68" r="5" fill="#315EAD"></circle><text x="285" y="58" fill="#172033" font-size="10" font-family="Fragment Mono">London</text>
+            <circle cx="438" cy="108" r="7" fill="#15803D"></circle><text x="415" y="126" fill="#172033" font-size="10" font-family="Fragment Mono">Mumbai</text>
+            <circle cx="535" cy="82" r="5" fill="#315EAD"></circle><text x="520" y="72" fill="#172033" font-size="10" font-family="Fragment Mono">Tokyo</text>
+          </svg>
+        </div>
+
+        <div class="lg:col-span-5 bg-surface border border-outline-variant rounded overflow-hidden flex flex-col">
+          <div class="px-gutter-lg py-gutter-sm border-b border-outline-variant flex items-center justify-between">
+            <span id="region-table-title" class="font-title text-title-sm text-on-surface">India Benchmarks &amp; Leaders</span>
+            <a href="../global-markets/GlobalMarkets.html" class="font-label text-label-lg text-primary hover:underline">Open Explorer →</a>
+          </div>
+          <div id="region-table-body" class="divide-y divide-outline-variant flex-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION B — QUANTITATIVE RESEARCH -->
+    <section id="quant" class="bg-surface border-b border-outline-variant py-14">
+      <div class="max-w-[1440px] mx-auto px-page-margin">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-md mb-gutter-xl">
+          <div>
+            <span class="font-mono text-mono-sm text-primary uppercase">Section 02 · Quantitative Research</span>
+            <h2 class="font-headline text-headline-lg text-on-surface mt-1">Turn market data into measurable insight.</h2>
+            <p class="font-body text-body-md text-on-surface-variant mt-1 max-w-2xl">Monte Carlo simulation, mean-variance optimization, VaR/CVaR risk modeling, and walk-forward backtesting.</p>
+          </div>
+          <a href="../quant-research/QuantResearch.html" class="h-8 inline-flex items-center gap-1.5 px-gutter-md bg-surface text-on-surface border border-outline-variant rounded-sm font-label text-label-lg hover:bg-surface-container self-start">
+            <span>Launch Quant Research</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <div class="lg:col-span-4 flex flex-col gap-gutter-xs">
+            <button type="button" onclick="selectQuant(&#39;montecarlo&#39;)" data-quant="montecarlo" class="quant-btn text-left p-gutter-md rounded border border-primary bg-primary-container text-on-primary-container">
+              <div class="font-title text-title-sm">Monte Carlo Simulation</div>
+              <div class="font-body text-body-sm mt-0.5">10,000 GBM paths · 252-day horizon</div>
+            </button>
+            <button type="button" onclick="selectQuant(&#39;frontier&#39;)" data-quant="frontier" class="quant-btn text-left p-gutter-md rounded border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container">
+              <div class="font-title text-title-sm">Portfolio Optimisation</div>
+              <div class="font-body text-body-sm text-on-surface-variant mt-0.5">Efficient frontier &amp; Sharpe maximization</div>
+            </button>
+            <button type="button" onclick="selectQuant(&#39;backtest&#39;)" data-quant="backtest" class="quant-btn text-left p-gutter-md rounded border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container">
+              <div class="font-title text-title-sm">Walk-Forward Backtesting</div>
+              <div class="font-body text-body-sm text-on-surface-variant mt-0.5">Out-of-sample equity curve &amp; drawdown</div>
+            </button>
+          </div>
+          <div class="lg:col-span-8 bg-surface-container-low border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <span id="quant-chart-title" class="font-title text-title-md text-on-surface">Monte Carlo Portfolio Fan (10,000 Paths · 95% CI)</span>
+              <span id="quant-chart-badge" class="font-mono text-mono-sm text-on-primary-container bg-primary-container px-2 py-0.5 rounded-sm">VaR 95%: -4.82% · Sharpe: 1.84</span>
+            </div>
+            <svg id="quant-svg" viewBox="0 0 600 200" class="w-full h-52 bg-surface rounded-sm border border-outline-variant" role="img" aria-label="Quantitative chart visualization"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION C — FINANCIAL OSINT -->
+    <section id="osint" class="max-w-[1440px] mx-auto px-page-margin py-14 border-b border-outline-variant">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-md mb-gutter-xl">
+        <div>
+          <span class="font-mono text-mono-sm text-primary uppercase">Section 03 · Financial OSINT</span>
+          <h2 class="font-headline text-headline-lg text-on-surface mt-1">Follow the evidence. Understand the connections.</h2>
+          <p class="font-body text-body-md text-on-surface-variant mt-1 max-w-2xl">Click any entity node below to inspect beneficial ownership, director links, and primary registry filings.</p>
+        </div>
+        <a href="../intelligence-graph/IntelligenceGraph.html" class="h-8 inline-flex items-center gap-1.5 px-gutter-md bg-surface text-on-surface border border-outline-variant rounded-sm font-label text-label-lg hover:bg-surface-container self-start">
+          <span>Open Intelligence Graph</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">hub</span>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+        <div class="lg:col-span-7 bg-surface border border-outline-variant rounded p-gutter-md">
+          <svg viewBox="0 0 560 250" class="w-full h-60 bg-surface-container-low rounded-sm border border-outline-variant" role="img" aria-label="Interactive corporate ownership graph">
+            <!-- Edges -->
+            <line x1="280" y1="55" x2="140" y2="145" stroke="#315EAD" stroke-width="1.75"></line>
+            <line x1="280" y1="55" x2="420" y2="145" stroke="#315EAD" stroke-width="1.75"></line>
+            <line x1="140" y1="145" x2="280" y2="210" stroke="#667085" stroke-width="1.25" stroke-dasharray="4 3"></line>
+            <line x1="420" y1="145" x2="280" y2="210" stroke="#B45309" stroke-width="1.5"></line>
+            <text x="175" y="95" fill="#315EAD" font-size="10" font-family="Fragment Mono">68.4% Equity</text>
+            <text x="345" y="95" fill="#315EAD" font-size="10" font-family="Fragment Mono">100% Sub</text>
+            <text x="355" y="185" fill="#B45309" font-size="10" font-family="Fragment Mono">Shared Director</text>
+
+            <!-- Clickable Nodes -->
+            <g class="cursor-pointer" onclick="selectOsintNode(&#39;kestrel&#39;)">
+              <rect x="195" y="25" width="170" height="44" rx="4" fill="#EDF0FF" stroke="#315EAD" stroke-width="1.5"></rect>
+              <text x="280" y="45" text-anchor="middle" fill="#001A42" font-size="11" font-weight="600" font-family="Inter">Kestrel Marine Holdings</text>
+              <text x="280" y="60" text-anchor="middle" fill="#315EAD" font-size="9" font-family="Fragment Mono">PARENT · SGX REGISTRY</text>
+            </g>
+            <g class="cursor-pointer" onclick="selectOsintNode(&#39;meridian&#39;)">
+              <rect x="45" y="125" width="190" height="44" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.25"></rect>
+              <text x="140" y="145" text-anchor="middle" fill="#172033" font-size="11" font-weight="600" font-family="Inter">Meridian Maritime Pte.</text>
+              <text x="140" y="160" text-anchor="middle" fill="#667085" font-size="9" font-family="Fragment Mono">UEN: 201844912K</text>
+            </g>
+            <g class="cursor-pointer" onclick="selectOsintNode(&#39;apex&#39;)">
+              <rect x="330" y="125" width="180" height="44" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.25"></rect>
+              <text x="420" y="145" text-anchor="middle" fill="#172033" font-size="11" font-weight="600" font-family="Inter">Apex Bunker Supply</text>
+              <text x="420" y="160" text-anchor="middle" fill="#667085" font-size="9" font-family="Fragment Mono">SUPPLIER · PANAMA</text>
+            </g>
+            <g class="cursor-pointer" onclick="selectOsintNode(&#39;director&#39;)">
+              <rect x="195" y="192" width="170" height="42" rx="4" fill="#FFFBEB" stroke="#B45309" stroke-width="1.25"></rect>
+              <text x="280" y="211" text-anchor="middle" fill="#4D2700" font-size="11" font-weight="600" font-family="Inter">R. Subramanian (UBO)</text>
+              <text x="280" y="225" text-anchor="middle" fill="#B45309" font-size="9" font-family="Fragment Mono">CROSS-BOARD LINK</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="lg:col-span-5 bg-surface border border-outline-variant rounded p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <div>
+            <div class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
+              <span id="osint-node-badge" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-positive-container text-on-positive-container">VERIFIED REGISTRY FILING</span>
+              <span id="osint-node-id" class="font-mono text-mono-sm text-on-surface-variant">ACRA-2026-091</span>
+            </div>
+            <h3 id="osint-node-title" class="font-title text-title-md text-on-surface">Kestrel Marine Holdings Ltd.</h3>
+            <p id="osint-node-desc" class="font-body text-body-md text-on-surface-variant mt-gutter-xs">Majority parent entity holding 68.4% voting equity in Meridian Maritime Logistics Pte. Ltd. Confirmed via ACRA BizFile annual return and Q2 maritime vessel registry.</p>
+          </div>
+          <div class="border-t border-outline-variant pt-gutter-sm flex items-center justify-between">
+            <span id="osint-node-source" class="font-mono text-mono-sm text-secondary">Source: ACRA BizFile · 14 Nov 2026</span>
+            <a href="../financial-osint/FinancialOSINT.html" class="font-label text-label-lg text-primary hover:underline">Inspect Dossier →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION D — AI COPILOT -->
+    <section id="copilot" class="bg-surface border-b border-outline-variant py-14">
+      <div class="max-w-[1440px] mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+          <span class="font-mono text-mono-sm text-primary uppercase">Section 04 · AI Copilot</span>
+          <h2 class="font-headline text-headline-lg text-on-surface">Intelligence that works with your data.</h2>
+          <p class="font-body text-body-md text-on-surface-variant">Ask natural-language research questions, trigger quantitative tools, and receive citation-grounded institutional briefs.</p>
+          <div class="flex flex-col gap-gutter-xs">
+            <button type="button" onclick="selectCopilotPrompt(0)" class="text-left p-gutter-sm rounded-sm border border-outline-variant bg-surface-container-low hover:bg-primary-container font-body text-body-sm text-on-surface">&#34;Compare TCS vs. INFY FY26 operating margins with filings&#34;</button>
+            <button type="button" onclick="selectCopilotPrompt(1)" class="text-left p-gutter-sm rounded-sm border border-outline-variant bg-surface-container-low hover:bg-primary-container font-body text-body-sm text-on-surface">&#34;Run 10,000-path Monte Carlo VaR on India Tech basket&#34;</button>
+            <button type="button" onclick="selectCopilotPrompt(2)" class="text-left p-gutter-sm rounded-sm border border-outline-variant bg-surface-container-low hover:bg-primary-container font-body text-body-sm text-on-surface">&#34;Summarize Meridian Maritime beneficial ownership evidence&#34;</button>
+          </div>
+          <a href="../ai-copilot/AICopilot.html" class="h-8 inline-flex items-center gap-1.5 px-gutter-md bg-primary text-on-primary rounded-sm font-label text-label-lg self-start">
+            <span>Open AI Copilot</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">smart_toy</span>
+          </a>
+        </div>
+
+        <div class="lg:col-span-7 bg-surface-container-low border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+            <span class="font-mono text-mono-sm text-secondary">MODEL: QUANTVISTA-ANALYST-70B (LOCAL / API)</span>
+            <span id="copilot-tool-pill" class="font-mono text-mono-sm text-on-primary-container bg-primary-container px-2 py-0.5 rounded-sm">tool: get_filings + margin_diff</span>
+          </div>
+          <div class="bg-surface border border-outline-variant rounded-sm p-gutter-md">
+            <div class="font-label text-label-sm text-on-surface-variant mb-1">QUERY</div>
+            <div id="copilot-query" class="font-title text-title-sm text-on-surface">Compare TCS vs. INFY FY26 operating margins with filings</div>
+          </div>
+          <div class="bg-surface border border-outline-variant rounded-sm p-gutter-md">
+            <div class="font-label text-label-sm text-primary mb-1">STRUCTURED RESPONSE</div>
+            <p id="copilot-answer" class="font-body text-body-md text-on-surface leading-relaxed">TCS reported an FY26 Q2 operating margin of 24.6% (+40 bps YoY), outperforming Infosys at 21.1% (+20 bps YoY). Primary drivers include BFSI utilization recovery and lower subcontracting costs [Source: BSE Filing #532540, p.14].</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION E — OPEN SOURCE -->
+    <section id="open-source" class="max-w-[1440px] mx-auto px-page-margin py-14 border-b border-outline-variant">
+      <div class="max-w-2xl mb-gutter-xl">
+        <span class="font-mono text-mono-sm text-primary uppercase">Section 05 · Open Source Philosophy</span>
+        <h2 class="font-headline text-headline-lg text-on-surface mt-1">Open intelligence. Open possibilities.</h2>
+        <p class="font-body text-body-md text-on-surface-variant mt-1">No subscription tiers, no paywalled indicators, and no telemetry lock-in. Built for analysts, researchers, and engineers.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-md">
+        <div class="bg-surface border border-outline-variant rounded p-gutter-md">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">lock_open</span>
+          <h3 class="font-title text-title-sm text-on-surface mt-2">Free Forever</h3>
+          <p class="font-body text-body-sm text-on-surface-variant mt-1">100% open access with zero premium tiers or upgrade prompts.</p>
+        </div>
+        <div class="bg-surface border border-outline-variant rounded p-gutter-md">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">code</span>
+          <h3 class="font-title text-title-sm text-on-surface mt-2">Open Source</h3>
+          <p class="font-body text-body-sm text-on-surface-variant mt-1">Transparent quantitative models and auditable OSINT pipelines.</p>
+        </div>
+        <div class="bg-surface border border-outline-variant rounded p-gutter-md">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">dns</span>
+          <h3 class="font-title text-title-sm text-on-surface mt-2">Self-Hostable</h3>
+          <p class="font-body text-body-sm text-on-surface-variant mt-1">Deploy inside private VPCs or air-gapped research environments.</p>
+        </div>
+        <div class="bg-surface border border-outline-variant rounded p-gutter-md">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">memory</span>
+          <h3 class="font-title text-title-sm text-on-surface mt-2">Local AI Support</h3>
+          <p class="font-body text-body-sm text-on-surface-variant mt-1">Run open-weight models locally via Ollama or vLLM.</p>
+        </div>
+        <div class="bg-surface border border-outline-variant rounded p-gutter-md">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">groups</span>
+          <h3 class="font-title text-title-sm text-on-surface mt-2">Community-Driven</h3>
+          <p class="font-body text-body-sm text-on-surface-variant mt-1">Extensible data connectors and shared research notebooks.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION F — FINAL CTA -->
+    <section class="bg-surface py-16">
+      <div class="max-w-[1440px] mx-auto px-page-margin text-center flex flex-col items-center gap-gutter-md">
+        <span class="font-mono text-mono-sm text-primary uppercase">Ready to Launch</span>
+        <h2 class="font-headline text-3xl font-semibold text-on-surface">See beyond the numbers.</h2>
+        <p class="font-body text-body-md text-on-surface-variant max-w-xl">Enter the QuantVista AI workstation to explore live-style markets, quantitative models, and corporate intelligence graphs.</p>
+        <div class="flex flex-wrap items-center justify-center gap-gutter-sm mt-gutter-xs">
+          <a href="../global-overview/GlobalOverview.html" class="h-10 inline-flex items-center gap-2 px-6 bg-primary text-on-primary rounded-sm font-label text-label-lg hover:bg-primary/90">
+            <span>Enter QuantVista</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </a>
+          <a href="../intro-storyboard/IntroStoryboard.html" class="h-10 inline-flex items-center gap-2 px-5 bg-surface text-on-surface border border-outline-variant rounded-sm font-label text-label-lg hover:bg-surface-container">
+            <span>View Intro Storyboard</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MINIMAL FOOTER WITH REPLAY INTRO -->
+  <footer class="bg-surface-container-low border-t border-outline-variant py-6 px-page-margin">
+    <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="font-title text-title-sm text-on-surface">QuantVista AI</span>
+        <span class="font-mono text-mono-sm text-on-surface-variant">Open-Source Financial Intelligence · MIT License</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-gutter-md">
+        <button type="button" onclick="openIntro()" class="font-label text-label-lg text-primary hover:underline inline-flex items-center gap-1">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">replay</span>
+          <span>Replay Intro</span>
+        </button>
+        <a href="../global-overview/GlobalOverview.html" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface">Workstation</a>
+        <a href="../intro-storyboard/IntroStoryboard.html" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface">Motion Specs</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // --- Region Switcher ---
+    const regionData = {
+      india: {
+        title: 'Active Hub: Mumbai (NSE / BSE) & GIFT City',
+        tableTitle: 'India Benchmarks & Leaders',
+        rows: [
+          ['NIFTY 50', '24,812.40', '+0.68%', true],
+          ['BSE SENSEX', '81,742.15', '+0.61%', true],
+          ['TCS.NS', '4,185.00', '+1.24%', true],
+          ['RELIANCE.NS', '2,942.50', '-0.31%', false]
+        ]
+      },
+      americas: {
+        title: 'Active Hub: New York (NYSE / NASDAQ) & Chicago (CME)',
+        tableTitle: 'Americas Benchmarks & Leaders',
+        rows: [
+          ['S&P 500', '6,048.15', '+0.42%', true],
+          ['NASDAQ 100', '21,490.80', '+0.79%', true],
+          ['NVDA', '$142.60', '+2.15%', true],
+          ['US 10Y YIELD', '4.218%', '-3.2 bps', false]
+        ]
+      },
+      europe: {
+        title: 'Active Hub: London (LSE) & Frankfurt (XETRA)',
+        tableTitle: 'Europe Benchmarks & Leaders',
+        rows: [
+          ['FTSE 100', '8,312.40', '+0.28%', true],
+          ['DAX 40', '20,185.90', '+0.54%', true],
+          ['ASML.AS', '€692.40', '+1.10%', true],
+          ['EUR / USD', '1.0542', '-0.18%', false]
+        ]
+      },
+      asia: {
+        title: 'Active Hub: Tokyo (TSE) & Singapore (SGX)',
+        tableTitle: 'Asia-Pacific Benchmarks',
+        rows: [
+          ['NIKKEI 225', '39,420.10', '+0.85%', true],
+          ['STI SINGAPORE', '3,784.20', '+0.32%', true],
+          ['USD / JPY', '153.40', '+0.41%', true],
+          ['TSMC (2330.TW)', 'NT$1,065', '+1.42%', true]
+        ]
+      },
+      commodities: {
+        title: 'Global Commodities: LME, COMEX & MCX',
+        tableTitle: 'Spot & Front-Month Futures',
+        rows: [
+          ['GOLD (XAU/USD)', '$2,684.50', '+0.91%', true],
+          ['BRENT CRUDE', '$73.85', '-0.48%', false],
+          ['COPPER (LME)', '$9,124.00', '+0.65%', true],
+          ['WHEAT (CBOT)', '548.25¢', '+0.22%', true]
+        ]
+      }
+    };
+
+    function selectRegion(key) {
+      const d = regionData[key];
+      document.getElementById('region-map-title').textContent = d.title;
+      document.getElementById('region-table-title').textContent = d.tableTitle;
+      const body = document.getElementById('region-table-body');
+      body.innerHTML = d.rows.map(([sym, px, chg, up]) => `
+        <div class="px-gutter-lg py-gutter-sm flex items-center justify-between">
+          <span class="font-title text-title-sm text-on-surface">${sym}</span>
+          <div class="flex items-center gap-gutter-md">
+            <span class="font-mono text-mono-sm text-on-surface tabular-nums">${px}</span>
+            <span class="font-mono text-mono-sm ${up ? 'text-positive' : 'text-negative'} tabular-nums w-16 text-right">${chg}</span>
+          </div>
+        </div>
+      `).join('');
+      document.querySelectorAll('.region-tab').forEach(btn => {
+        const active = btn.dataset.region === key;
+        btn.className = active
+          ? 'region-tab h-8 px-3 rounded-sm font-label text-label-lg bg-primary-container text-on-primary-container'
+          : 'region-tab h-8 px-3 rounded-sm font-label text-label-lg bg-surface border border-outline-variant text-on-surface-variant hover:text-on-surface';
+      });
+    }
+    selectRegion('india');
+
+    // --- Quant Switcher ---
+    const quantData = {
+      montecarlo: {
+        title: 'Monte Carlo Portfolio Fan (10,000 Paths · 95% CI)',
+        badge: 'VaR 95%: -4.82% · Sharpe: 1.84',
+        svg: `
+          <polygon points="40,145 180,105 340,72 560,34 560,162 340,148 180,142 40,145" fill="#EDF0FF" opacity="0.85"/>
+          <polyline points="40,145 180,122 340,108 560,86" fill="none" stroke="#315EAD" stroke-width="2.25"/>
+          <polyline points="40,145 180,105 340,72 560,34" fill="none" stroke="#15803D" stroke-width="1.25" stroke-dasharray="4 3"/>
+          <polyline points="40,145 180,142 340,148 560,162" fill="none" stroke="#B91C1C" stroke-width="1.25" stroke-dasharray="4 3"/>
+        `
+      },
+      frontier: {
+        title: 'Mean-Variance Efficient Frontier (Global Multi-Asset)',
+        badge: 'Max Sharpe: 1.92 · Min Vol: 8.4%',
+        svg: `
+          <path d="M90,155 Q160,70 520,42" fill="none" stroke="#315EAD" stroke-width="2.25"/>
+          <circle cx="170" cy="96" r="6" fill="#15803D"/>
+          <text x="184" y="100" fill="#172033" font-size="11" font-family="Fragment Mono">Tangency Portfolio (Sharpe 1.92)</text>
+          <circle cx="115" cy="135" r="4.5" fill="#667085"/>
+          <circle cx="340" cy="64" r="4.5" fill="#315EAD"/>
+        `
+      },
+      backtest: {
+        title: 'Walk-Forward Equity Curve vs. Benchmark (2019–2026)',
+        badge: 'CAGR: +18.4% · Max DD: -9.1%',
+        svg: `
+          <polyline points="40,168 120,150 200,156 280,120 360,108 440,76 560,38" fill="none" stroke="#15803D" stroke-width="2.25"/>
+          <polyline points="40,168 120,160 200,165 280,144 360,136 440,118 560,96" fill="none" stroke="#667085" stroke-width="1.5" stroke-dasharray="4 3"/>
+        `
+      }
+    };
+    function selectQuant(key) {
+      const q = quantData[key];
+      document.getElementById('quant-chart-title').textContent = q.title;
+      document.getElementById('quant-chart-badge').textContent = q.badge;
+      document.getElementById('quant-svg').innerHTML = q.svg;
+      document.querySelectorAll('.quant-btn').forEach(btn => {
+        const active = btn.dataset.quant === key;
+        btn.className = active
+          ? 'quant-btn text-left p-gutter-md rounded border border-primary bg-primary-container text-on-primary-container'
+          : 'quant-btn text-left p-gutter-md rounded border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container';
+      });
+    }
+    selectQuant('montecarlo');
+
+    // --- OSINT Node Inspector ---
+    const osintNodes = {
+      kestrel: {
+        badge: 'VERIFIED REGISTRY FILING', id: 'ACRA-2026-091',
+        title: 'Kestrel Marine Holdings Ltd.',
+        desc: 'Majority parent entity holding 68.4% voting equity in Meridian Maritime Logistics Pte. Ltd. Confirmed via ACRA BizFile annual return.',
+        source: 'Source: ACRA BizFile · 14 Nov 2026'
+      },
+      meridian: {
+        badge: 'TARGET ENTITY', id: 'UEN-201844912K',
+        title: 'Meridian Maritime Logistics Pte. Ltd.',
+        desc: 'Singapore-registered dry-bulk & bunker logistics operator with 14 active vessels and $184M disclosed FY25 freight revenue.',
+        source: 'Source: SGX & Maritime Registry · 02 Dec 2026'
+      },
+      apex: {
+        badge: 'SUPPLIER LINK', id: 'PAN-88412-B',
+        title: 'Apex Bunker Supply Corp.',
+        desc: 'Primary fuel supplier accounting for 41% of Meridian Maritime bunker procurement. Shares one non-executive director.',
+        source: 'Source: Panama Public Registry · 19 Oct 2026'
+      },
+      director: {
+        badge: 'CROSS-BOARD ALERT', id: 'UBO-DIR-04',
+        title: 'R. Subramanian (Beneficial Owner)',
+        desc: 'Disclosed 28.2% indirect beneficial interest and concurrent board seat across Kestrel Marine and Apex Bunker Supply.',
+        source: 'Source: Beneficial Ownership Register · 28 Nov 2026'
+      }
+    };
+    function selectOsintNode(key) {
+      const n = osintNodes[key];
+      document.getElementById('osint-node-badge').textContent = n.badge;
+      document.getElementById('osint-node-id').textContent = n.id;
+      document.getElementById('osint-node-title').textContent = n.title;
+      document.getElementById('osint-node-desc').textContent = n.desc;
+      document.getElementById('osint-node-source').textContent = n.source;
+    }
+
+    // --- AI Copilot Preview ---
+    const copilotPrompts = [
+      {
+        tool: 'tool: get_filings + margin_diff',
+        q: 'Compare TCS vs. INFY FY26 operating margins with filings',
+        a: 'TCS reported an FY26 Q2 operating margin of 24.6% (+40 bps YoY), outperforming Infosys at 21.1% (+20 bps YoY). Primary drivers include BFSI utilization recovery and lower subcontracting costs [Source: BSE Filing #532540, p.14].'
+      },
+      {
+        tool: 'tool: monte_carlo_var(n=10000)',
+        q: 'Run 10,000-path Monte Carlo VaR on India Tech basket',
+        a: '10,000-path GBM simulation (252d horizon) yields 95% 1-Month VaR of -4.82% and Expected Shortfall (CVaR) of -6.41%, with annualized portfolio Sharpe of 1.84 [Source: NSE Historical Volatility Matrix].'
+      },
+      {
+        tool: 'tool: osint_ubo_trace',
+        q: 'Summarize Meridian Maritime beneficial ownership evidence',
+        a: 'Kestrel Marine Holdings holds 68.4% direct equity (ACRA BizFile). R. Subramanian holds 28.2% indirect UBO stake and serves on the board of primary supplier Apex Bunker Supply [Source: ACRA & Panama Registry].'
+      }
+    ];
+    function selectCopilotPrompt(idx) {
+      const p = copilotPrompts[idx];
+      document.getElementById('copilot-tool-pill').textContent = p.tool;
+      document.getElementById('copilot-query').textContent = p.q;
+      document.getElementById('copilot-answer').textContent = p.a;
+    }
+
+    // --- Cinematic 5-Scene Intro Engine ---
+    const introScenes = [
+      {
+        badge: 'SCENE 01 / 05', kicker: '00:00 — 00:04 · DATA AWAKENING',
+        headline: 'THE WORLD MOVES THROUGH DATA.',
+        subline: 'A single signal expands into a global network of connected market telemetry.',
+        time: '00:02 / 00:27', progress: '20%',
+        svg: `<svg viewBox="0 0 360 160" class="w-80 h-40"><circle cx="180" cy="80" r="6" fill="#3B82F6"/><circle cx="180" cy="80" r="24" fill="none" stroke="#3B82F6" stroke-opacity="0.45"/><circle cx="120" cy="52" r="3" fill="#93C5FD"/><circle cx="242" cy="48" r="3" fill="#93C5FD"/><circle cx="235" cy="118" r="3" fill="#93C5FD"/><circle cx="118" cy="112" r="3" fill="#93C5FD"/><line x1="180" y1="80" x2="120" y2="52" stroke="#3B82F6" stroke-opacity="0.5"/><line x1="180" y1="80" x2="242" y2="48" stroke="#3B82F6" stroke-opacity="0.5"/><line x1="180" y1="80" x2="235" y2="118" stroke="#3B82F6" stroke-opacity="0.5"/><line x1="180" y1="80" x2="118" y2="112" stroke="#3B82F6" stroke-opacity="0.5"/></svg>`
+      },
+      {
+        badge: 'SCENE 02 / 05', kicker: '00:04 — 00:09 · GLOBAL CONNECTION',
+        headline: 'EVERY MARKET. EVERY CONNECTION.',
+        subline: 'Mumbai, London, New York, Tokyo, and Singapore linked in real-time data arcs.',
+        time: '00:07 / 00:27', progress: '40%',
+        svg: `<svg viewBox="0 0 360 160" class="w-80 h-40"><circle cx="180" cy="80" r="58" fill="#0F172A" stroke="#315EAD" stroke-width="1.5"/><ellipse cx="180" cy="80" rx="58" ry="22" fill="none" stroke="#315EAD" stroke-opacity="0.4"/><ellipse cx="180" cy="80" rx="26" ry="58" fill="none" stroke="#315EAD" stroke-opacity="0.4"/><path d="M142,68 Q180,38 222,74" fill="none" stroke="#60A5FA" stroke-width="1.5"/><circle cx="142" cy="68" r="3.5" fill="#93C5FD"/><circle cx="222" cy="74" r="3.5" fill="#93C5FD"/><circle cx="195" cy="96" r="3.5" fill="#22C55E"/></svg>`
+      },
+      {
+        badge: 'SCENE 03 / 05', kicker: '00:09 — 00:15 · FINANCIAL ECOSYSTEM',
+        headline: 'ONE GLOBAL FINANCIAL ECOSYSTEM.',
+        subline: 'Equities, gold, crude oil, agriculture, FX, and sovereign yield curves in one analytical frame.',
+        time: '00:12 / 00:27', progress: '60%',
+        svg: `<svg viewBox="0 0 360 160" class="w-80 h-40"><rect x="30" y="20" width="300" height="120" rx="6" fill="#0F172A" stroke="#315EAD"/><polyline points="48,118 96,102 144,108 192,82 240,88 288,54 318,46" fill="none" stroke="#60A5FA" stroke-width="2"/><polyline points="48,125 120,115 192,118 264,96 318,86" fill="none" stroke="#22C55E" stroke-width="1.5" stroke-dasharray="3 3"/></svg>`
+      },
+      {
+        badge: 'SCENE 04 / 05', kicker: '00:15 — 00:21 · FINANCIAL INTELLIGENCE',
+        headline: 'DISCOVER WHAT CONNECTS THE NUMBERS.',
+        subline: 'Corporate ownership graphs, primary filings, and source-cited AI research.',
+        time: '00:18 / 00:27', progress: '80%',
+        svg: `<svg viewBox="0 0 360 160" class="w-80 h-40"><line x1="180" y1="36" x2="105" y2="112" stroke="#60A5FA" stroke-width="1.5"/><line x1="180" y1="36" x2="255" y2="112" stroke="#60A5FA" stroke-width="1.5"/><rect x="130" y="20" width="100" height="30" rx="4" fill="#1E293B" stroke="#60A5FA"/><text x="180" y="39" text-anchor="middle" fill="#FFFFFF" font-size="10" font-family="Inter">Parent UBO</text><rect x="55" y="100" width="100" height="30" rx="4" fill="#1E293B" stroke="#315EAD"/><text x="105" y="119" text-anchor="middle" fill="#E2E8F0" font-size="10" font-family="Inter">Subsidiary</text><rect x="205" y="100" width="100" height="30" rx="4" fill="#1E293B" stroke="#22C55E"/><text x="255" y="119" text-anchor="middle" fill="#E2E8F0" font-size="10" font-family="Inter">AI Evidence</text></svg>`
+      },
+      {
+        badge: 'SCENE 05 / 05', kicker: '00:21 — 00:27 · BRAND REVEAL',
+        headline: 'QUANTVISTA AI — SEE BEYOND THE NUMBERS.',
+        subline: 'Transitioning into the open-source financial intelligence workstation.',
+        time: '00:27 / 00:27', progress: '100%',
+        svg: `<svg viewBox="0 0 360 160" class="w-80 h-40"><rect x="148" y="48" width="64" height="64" rx="10" fill="#315EAD"/><path d="M162,92 L176,76 L186,84 L202,64" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="202" cy="64" r="3" fill="#FFFFFF"/></svg>`
+      }
+    ];
+
+    let currentScene = 0;
+    let introTimer = null;
+    let introPlaying = false;
+
+    function renderScene(idx) {
+      currentScene = idx;
+      const s = introScenes[idx];
+      document.getElementById('intro-scene-badge').textContent = s.badge;
+      document.getElementById('intro-kicker').textContent = s.kicker;
+      document.getElementById('intro-headline').textContent = s.headline;
+      document.getElementById('intro-subline').textContent = s.subline;
+      document.getElementById('intro-timecode').textContent = s.time;
+      document.getElementById('intro-progress-bar').style.width = s.progress;
+      document.getElementById('intro-stage-visual').innerHTML = s.svg;
+      document.querySelectorAll('[data-scene-btn]').forEach(btn => {
+        const active = Number(btn.dataset.sceneBtn) === idx;
+        btn.className = active
+          ? 'px-2.5 py-1 rounded-sm font-mono text-mono-sm bg-primary text-white'
+          : 'px-2.5 py-1 rounded-sm font-mono text-mono-sm bg-white/5 text-white/70 hover:text-white';
+      });
+    }
+
+    function openIntro() {
+      const el = document.getElementById('cinematic-intro');
+      el.hidden = false;
+      renderScene(0);
+      introPlaying = true;
+      document.getElementById('intro-play-icon').textContent = 'pause';
+      document.getElementById('intro-play-label').textContent = 'Pause';
+      clearInterval(introTimer);
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduced) {
+        introTimer = setInterval(() => {
+          if (!introPlaying) return;
+          if (currentScene < introScenes.length - 1) {
+            renderScene(currentScene + 1);
+          } else {
+            clearInterval(introTimer);
+            setTimeout(closeIntro, 1800);
+          }
+        }, 4500);
+      }
+    }
+
+    function closeIntro() {
+      clearInterval(introTimer);
+      introPlaying = false;
+      document.getElementById('cinematic-intro').hidden = true;
+      try { localStorage.setItem('qv_intro_seen', '1'); } catch (e) {}
+    }
+
+    function jumpToScene(idx) {
+      renderScene(idx);
+    }
+
+    function toggleIntroPlay() {
+      introPlaying = !introPlaying;
+      document.getElementById('intro-play-icon').textContent = introPlaying ? 'pause' : 'play_arrow';
+      document.getElementById('intro-play-label').textContent = introPlaying ? 'Pause' : 'Play';
+    }
+  </script>
+
+
+</body></html>
