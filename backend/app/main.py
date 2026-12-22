@@ -20,6 +20,7 @@ from app.routers import (
     quant_lab,
     copilot,
     osint,
+    regime,
 )
 from app.services.market_data.factory import MarketDataFactory
 
@@ -74,6 +75,7 @@ app.include_router(markets.router, prefix="/api/markets", tags=["Markets & Commo
 app.include_router(quant_lab.router, prefix="/api/quant", tags=["Quant Lab (v3.5)"])
 app.include_router(copilot.router, prefix="/api/copilot", tags=["AI Copilot (v4.0)"])
 app.include_router(osint.router, prefix="/api/osint", tags=["Financial OSINT (v5.0)"])
+app.include_router(regime.router, prefix="/api/regime", tags=["Adaptive Regime Engine (Draft)"])
 
 
 @app.get("/")

@@ -233,3 +233,89 @@ def drawdown_recovery_analytics(closes: pd.Series, ticker: str, top_n: int = 5) 
         },
         "top_episodes": episodes[:top_n],
     }
+
+
+def multi_model_simulation(
+    closes: pd.Series,
+    ticker: str,
+    days: int = 30,
+    simulations: int = 5000,
+    seed: int = 42,
+) -> Dict[str, Any]:
+    """
+    Side-by-side 3-engine stochastic simulation rarely offered free on retail platforms:
+      1. Standard GBM (Normal / Gaussian)
+      2. Fat-Tail Student-t (df=4, captures black-swan crash kurtosis)
+      3. Historical Bootstrap (resamples actual empirical log returns)
+    """
+    prices = closes.dropna()
+    log_rets = np.log(prices / prices.shift(1)).dropna().values
+    if len(log_rets) < 30:
+        raise ValueError("Need at least 30 historical returns for multi-model simulation")
+
+    s0 = float(prices.iloc[-1])
+    mu = float(np.mean(log_rets))
+    sigma = float(np.std(log_rets))
+    rng = np.random.default_rng(seed)
+
+    # 1. Standard GBM
+    z_norm = rng.standard_normal((days, simulations))
+    gbm_paths = s0 * np.exp(np.cumsum((mu - 0.5 * sigma ** 2) + sigma * z_norm, axis=0))
+
+    # 2. Fat-Tail Student-t (df=4, variance-scaled to match empirical sigma)
+    df_t = 4.0
+    scale_t = sigma * math.sqrt((df_t - 2.0) / df_t)
+    z_t = rng.standard_t(df=df_t, size=(days, simulations))
+    t_paths = s0 * np.exp(np.cumsum((mu - 0.5 * sigma ** 2) + scale_t * z_t, axis=0))
+
+    # 3. Historical Bootstrap
+    idx = rng.integers(0, len(log_rets), size=(days, simulations))
+    bs_rets = log_rets[idx]
+    bs_paths = s0 * np.exp(np.cumsum(bs_rets, axis=0))
+
+    def _summarize(name: str, paths: np.ndarray) -> Dict[str, Any]:
+        term = paths[-1]
+        p5 = float(np.percentile(term, 5))
+        p25 = float(np.percentile(term, 25))
+        p50 = float(np.percentile(term, 50))
+        p75 = float(np.percentile(term, 75))
+        p95 = float(np.percentile(term, 95))
+        var95_cut = np.percentile(term, 5)
+        tail_losses = term[term <= var95_cut]
+        cvar95_pct = float((np.mean(tail_losses) / s0 - 1.0) * 100.0) if len(tail_losses) else 0.0
+
+        fan = [{"day": 0, "p5": round(s0, 2), "p50": round(s0, 2), "p95": round(s0, 2)}]
+        for d in range(days):
+            step = paths[d]
+            fan.append({
+                "day": d + 1,
+                "p5": round(float(np.percentile(step, 5)), 2),
+                "p50": round(float(np.percentile(step, 50)), 2),
+                "p95": round(float(np.percentile(step, 95)), 2),
+            })
+
+        return {
+            "model": name,
+            "median_price": round(p50, 2),
+            "p5_bear": round(p5, 2),
+            "p25": round(p25, 2),
+            "p75": round(p75, 2),
+            "p95_bull": round(p95, 2),
+            "prob_loss_pct": round(float(np.mean(term < s0) * 100.0), 1),
+            "prob_gain_10pct": round(float(np.mean(term >= s0 * 1.10) * 100.0), 1),
+            "cvar_95_pct": round(cvar95_pct, 2),
+            "fan": fan,
+        }
+
+    return {
+        "ticker": ticker.upper(),
+        "current_price": round(s0, 2),
+        "days": days,
+        "simulations": simulations,
+        "seed": seed,
+        "models": {
+            "gbm": _summarize("Standard GBM (Normal)", gbm_paths),
+            "student_t": _summarize("Fat-Tail Student-t (df=4)", t_paths),
+            "bootstrap": _summarize("Historical Bootstrap", bs_paths),
+        },
+    }

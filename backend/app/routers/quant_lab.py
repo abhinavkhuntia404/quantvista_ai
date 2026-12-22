@@ -14,6 +14,7 @@ from app.services.quant_lab import (
     sma_crossover_backtest,
     stress_test_scenarios,
     drawdown_recovery_analytics,
+    multi_model_simulation,
 )
 
 router = APIRouter()
@@ -138,3 +139,23 @@ async def peer_compare(req: PeerCompareRequest):
         "stats": stats,
         "correlation_matrix": {"labels": labels, "values": values},
     }
+
+
+class MultiSimRequest(BaseModel):
+    ticker: str
+    days: int = Field(30, ge=5, le=180)
+    simulations: int = Field(5000, ge=500, le=20000)
+    period: str = "2y"
+    seed: int = 42
+
+
+@router.post("/simulate")
+async def run_multi_model_simulation(req: MultiSimRequest):
+    sym = validate_ticker(req.ticker)
+    try:
+        df = get_stock_data(sym, period=req.period)
+        return multi_model_simulation(df["Close"], ticker=sym, days=req.days, simulations=req.simulations, seed=req.seed)
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))

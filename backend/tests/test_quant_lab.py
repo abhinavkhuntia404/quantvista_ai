@@ -9,6 +9,7 @@ from app.services.quant_lab import (
     sma_crossover_backtest,
     stress_test_scenarios,
     drawdown_recovery_analytics,
+    multi_model_simulation,
 )
 from app.services.market_data.registry import get_provider_health
 from app.services.osint_service import OSINT_SOURCES, REFERENCE_GRAPH
@@ -91,3 +92,13 @@ def test_copilot_grounding_citations():
     assert "RELIANCE.NS" in system_prompt
     assert "ulcer_index=5.4" in system_prompt
     assert len(citations) == 2
+
+
+def test_multi_model_simulation_engines():
+    df = _sample_price_df(120)
+    res = multi_model_simulation(df["Close"], ticker="TEST", days=20, simulations=500, seed=42)
+    assert set(res["models"].keys()) == {"gbm", "student_t", "bootstrap"}
+    for m in res["models"].values():
+        assert m["p5_bear"] <= m["median_price"] <= m["p95_bull"]
+        assert len(m["fan"]) == 21
+        assert 0.0 <= m["prob_loss_pct"] <= 100.0
