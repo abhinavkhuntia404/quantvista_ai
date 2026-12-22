@@ -6,17 +6,16 @@ import { usePathname } from "next/navigation"
 import { ThemeToggle } from "@/components/ThemeToggle"
 import CommandPalette from "@/components/CommandPalette"
 import {
-  BarChart3, LayoutDashboard, Briefcase, Star, BookOpen,
+  BarChart3, LayoutDashboard, Briefcase, Star,
   ChevronLeft, ChevronRight, Menu, X, Search, Globe,
-  TrendingUp, Coins, Landmark, LineChart, Shield,
-  Bot, Network, Newspaper, Settings, Database
+  Coins, Landmark, LineChart, Bot, Network, Settings
 } from "lucide-react"
 
 const navSections = [
   {
     label: "WORKSPACE",
     items: [
-      { href: "/dashboard", icon: LayoutDashboard, label: "Quant Overview" },
+      { href: "/dashboard", icon: LayoutDashboard, label: "Global Overview" },
       { href: "/dashboard/markets", icon: Globe, label: "Global Markets" },
       { href: "/dashboard/commodities", icon: Coins, label: "Commodities" },
       { href: "/dashboard/macro", icon: Landmark, label: "Fixed Income & Macro" },
@@ -35,8 +34,6 @@ const navSections = [
       { href: "/dashboard/quant-lab", icon: LineChart, label: "Quant Lab" },
       { href: "/dashboard/portfolio", icon: Briefcase, label: "Portfolio Lab" },
       { href: "/dashboard/watchlist", icon: Star, label: "Watchlist" },
-      { href: "/dashboard/prototypes", icon: Database, label: "UI Prototypes (18)" },
-      { href: "/academy", icon: BookOpen, label: "Academy" },
       { href: "/legal", icon: Settings, label: "Docs & License" },
     ],
   },
@@ -46,7 +43,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const [utcStamp, setUtcStamp] = useState("--:--")
   const pathname = usePathname()
+
+  // Client-only UTC timestamp avoids React hydration mismatch (#418)
+  useEffect(() => {
+    const update = () => setUtcStamp(new Date().toISOString().slice(11, 16))
+    update()
+    const id = setInterval(update, 30000)
+    return () => clearInterval(id)
+  }, [])
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -78,13 +84,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       ? "Portfolio Lab"
       : pathname === "/dashboard/watchlist"
       ? "Watchlist"
-      : pathname === "/dashboard/prototypes"
-      ? "Stitch UI Prototypes"
-      : pathname === "/academy"
-      ? "Academy"
-      : "Quant Overview"
-
-  const utcStamp = new Date().toISOString().slice(11, 16)
+      : "Global Overview"
 
   return (
     <div className="flex min-h-screen" style={{ background: "var(--bg-primary)" }}>
@@ -135,8 +135,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               {!collapsed && <div className="sidebar-section-label">{section.label}</div>}
               <div className="space-y-0.5">
                 {section.items.map((item) => {
-                  const baseHref = item.href.split("?")[0]
-                  const isActive = !item.href.includes("?") && pathname === baseHref
+                  const isActive = pathname === item.href
                   return (
                     <Link
                       key={item.label}
@@ -184,7 +183,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
       {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Fixed 52px Top Utility Bar (Stitch Spec) */}
+        {/* Fixed 52px Top Utility Bar */}
         <header
           className="sticky top-0 z-20 h-[52px] px-4 md:px-5 flex items-center justify-between gap-4 border-b"
           style={{ background: "var(--bg-card)", borderColor: "var(--border)" }}

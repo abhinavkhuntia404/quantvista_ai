@@ -4,23 +4,21 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import {
   Search, LayoutDashboard, Globe, Coins, Landmark,
-  Bot, Network, LineChart, Briefcase, Star, BookOpen,
+  Bot, Network, LineChart, Briefcase, Star,
   FileCode2, X
 } from "lucide-react"
 import { API_BASE } from "@/lib/utils"
 
 const COMMANDS = [
-  { label: "Quant Overview (Analyze Ticker)", href: "/dashboard", group: "Workspace", icon: LayoutDashboard },
+  { label: "Global Overview (Analyze Ticker)", href: "/dashboard", group: "Workspace", icon: LayoutDashboard },
   { label: "Global Markets & Provider Health", href: "/dashboard/markets", group: "Workspace", icon: Globe },
   { label: "Commodities Desk (Gold, Oil, Agri)", href: "/dashboard/commodities", group: "Workspace", icon: Coins },
   { label: "Fixed Income, FX & Macro", href: "/dashboard/macro", group: "Workspace", icon: Landmark },
-  { label: "Local AI Copilot (Ollama)", href: "/dashboard/copilot", group: "Intelligence", icon: Bot },
+  { label: "AI Copilot (Live Ollama / API)", href: "/dashboard/copilot", group: "Intelligence", icon: Bot },
   { label: "Financial OSINT & Ownership Graph", href: "/dashboard/osint", group: "Intelligence", icon: Network },
   { label: "Quant Lab (Options, Backtest, Drawdowns)", href: "/dashboard/quant-lab", group: "Quant Tools", icon: LineChart },
   { label: "Portfolio Lab", href: "/dashboard/portfolio", group: "Quant Tools", icon: Briefcase },
   { label: "Watchlist", href: "/dashboard/watchlist", group: "Quant Tools", icon: Star },
-  { label: "Stitch UI Prototypes (All 18 Screens)", href: "/dashboard/prototypes", group: "Design System", icon: FileCode2 },
-  { label: "QuantVista Academy", href: "/academy", group: "Quant Tools", icon: BookOpen },
   { label: "Export AAPL Reproducible Notebook (.ipynb)", href: `${API_BASE}/api/reports/notebook/AAPL`, group: "Research Bundles", icon: FileCode2, external: true },
   { label: "Export RELIANCE.NS Reproducible Notebook (.ipynb)", href: `${API_BASE}/api/reports/notebook/RELIANCE.NS`, group: "Research Bundles", icon: FileCode2, external: true },
 ]
