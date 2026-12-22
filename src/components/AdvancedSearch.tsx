@@ -19,14 +19,20 @@ export default function AdvancedSearch({ onSelect, initialTicker = "" }: Advance
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
   const wrapperRef = useRef<HTMLDivElement>(null)
+  const userTypedRef = useRef(false)
   
   useEffect(() => {
+    userTypedRef.current = false
     setQuery(initialTicker)
-    // Fetch recent searches on mount
+    setOpen(false)
+  }, [initialTicker])
+
+  useEffect(() => {
+    // Fetch recent searches once on mount
     getRecentSearches().then(data => {
       if (Array.isArray(data)) setRecentSearches(data)
     })
-  }, [initialTicker])
+  }, [])
 
   useEffect(() => {
     // Click outside handler
@@ -41,7 +47,7 @@ export default function AdvancedSearch({ onSelect, initialTicker = "" }: Advance
 
   useEffect(() => {
     const fetchSuggestions = async () => {
-      if (query.trim().length < 1) {
+      if (!userTypedRef.current || query.trim().length < 1) {
         setSuggestions([])
         setOpen(false)
         return
@@ -114,7 +120,10 @@ export default function AdvancedSearch({ onSelect, initialTicker = "" }: Advance
         <input
           type="text"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            userTypedRef.current = true
+            setQuery(e.target.value)
+          }}
           onKeyDown={handleKeyDown}
           onFocus={() => query.trim().length > 0 && setOpen(true)}
           placeholder="Search companies, tickers, ETFs... (e.g., Apple, AAPL, RELIANCE.NS)"

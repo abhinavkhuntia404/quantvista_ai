@@ -251,7 +251,7 @@ export default function CopilotPage() {
             <span style={{ color: "var(--text-secondary)" }}>Context Ticker (Global or India NSE/BSE)</span>
             <input value={ticker} onChange={(e) => setTicker(e.target.value.toUpperCase())} className="search-input pl-3 font-mono w-48" placeholder="AAPL / RELIANCE.NS" />
           </label>
-          <button type="button" onClick={() => setMessages([])} className="btn-secondary text-[11.5px]">
+          <button type="button" onClick={() => setMessages([])} disabled={messages.length === 0} className="btn-secondary text-[11.5px] disabled:opacity-40 disabled:cursor-not-allowed">
             <RotateCcw size={13} /> Clear thread
           </button>
         </div>

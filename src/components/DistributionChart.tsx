@@ -65,11 +65,12 @@ export default function DistributionChart({
           />
           <ReferenceLine x={currentPrice} stroke="#ef4444" strokeDasharray="3 3" label={{ value: "Current", fill: "#ef4444", fontSize: 10 }} />
           <ReferenceLine x={data.expected_price} stroke="#10b981" strokeDasharray="3 3" label={{ value: "Expected", fill: "#10b981", fontSize: 10 }} />
-          <Bar dataKey="count" radius={[2, 2, 0, 0]}>
+          <Bar dataKey="count" radius={[2, 2, 0, 0]} isAnimationActive={false}>
             {chartData.map((entry, i) => (
               <Cell
                 key={i}
-                fill={entry.price < currentPrice ? "rgba(239,68,68,0.6)" : "rgba(59,130,246,0.6)"}
+                fill={entry.price < currentPrice ? "#b91c1c" : "#315ead"}
+                fillOpacity={0.82}
               />
             ))}
           </Bar>

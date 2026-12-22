@@ -29,7 +29,7 @@ export default function RiskGauge({ score, category, components }: RiskGaugeProp
   return (
     <div className="flex flex-col items-center">
       {/* Gauge */}
-      <div className="relative" style={{ width: 220, height: 130 }}>
+      <div className="relative" style={{ width: 220, height: 128 }}>
         <svg viewBox="0 0 220 130" className="w-full h-full">
           {/* Background arc */}
           <path
@@ -63,22 +63,22 @@ export default function RiskGauge({ score, category, components }: RiskGaugeProp
           <circle cx="110" cy="120" r="6" fill={color} />
           <circle cx="110" cy="120" r="3" fill="var(--bg-primary)" />
         </svg>
-
-        {/* Score text */}
-        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 text-center">
-          <motion.p
-            className="text-3xl font-black"
-            style={{ color }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5 }}
-          >
-            {normalizedScore.toFixed(0)}
-          </motion.p>
-        </div>
       </div>
 
-      <p className="text-sm font-semibold mt-2" style={{ color }}>{category}</p>
+      {/* Score text — placed cleanly below the SVG pivot to prevent overlap */}
+      <div className="text-center mt-1">
+        <motion.p
+          className="text-3xl font-black tabular-nums leading-none"
+          style={{ color }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.3 }}
+        >
+          {normalizedScore.toFixed(0)}
+        </motion.p>
+      </div>
+
+      <p className="text-sm font-semibold mt-1" style={{ color }}>{category}</p>
 
       {/* Component breakdown */}
       {components && (

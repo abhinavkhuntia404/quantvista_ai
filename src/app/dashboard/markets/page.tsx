@@ -108,7 +108,7 @@ export default function MarketsPage() {
                   <td>{idx.exchange}</td>
                   <td className="font-mono">{idx.currency}</td>
                   <td>
-                    <Link href="/dashboard" className="text-[12px] inline-flex items-center gap-1" style={{ color: "var(--color-primary)" }}>
+                    <Link href={`/dashboard?ticker=${encodeURIComponent(idx.symbol)}`} className="text-[12px] inline-flex items-center gap-1" style={{ color: "var(--color-primary)" }}>
                       Analyze <ArrowUpRight size={13} />
                     </Link>
                   </td>

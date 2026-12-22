@@ -28,9 +28,9 @@ export default function MonteCarloChart({ data }: { data: MonteCarloData }) {
       for (let p = 0; p < numPaths; p++) {
         point[`p${p}`] = paths[day]?.[p] || 0
       }
-      // Add percentile lines
+      // Add percentile lines without mutating source array
       if (paths[day]) {
-        const dayPrices = paths[day].sort((a: number, b: number) => a - b)
+        const dayPrices = [...paths[day]].sort((a: number, b: number) => a - b)
         point.p5 = dayPrices[Math.floor(dayPrices.length * 0.05)]
         point.p50 = dayPrices[Math.floor(dayPrices.length * 0.50)]
         point.p95 = dayPrices[Math.floor(dayPrices.length * 0.95)]
@@ -83,19 +83,19 @@ export default function MonteCarloChart({ data }: { data: MonteCarloData }) {
               key={i}
               type="monotone"
               dataKey={`p${i}`}
-              stroke="#3b82f6"
-              strokeWidth={0.5}
-              strokeOpacity={0.08}
+              stroke="#315ead"
+              strokeWidth={0.8}
+              strokeOpacity={0.18}
               dot={false}
               activeDot={false}
               isAnimationActive={false}
             />
           ))}
           {/* Percentile lines */}
-          <Line type="monotone" dataKey="p5" stroke="#ef4444" strokeWidth={2} strokeDasharray="4 4" dot={false} />
-          <Line type="monotone" dataKey="p50" stroke="#f59e0b" strokeWidth={2} dot={false} />
-          <Line type="monotone" dataKey="p95" stroke="#10b981" strokeWidth={2} strokeDasharray="4 4" dot={false} />
-          <ReferenceLine y={data.current_price} stroke="#6366f1" strokeDasharray="3 3" strokeWidth={1} />
+          <Line type="monotone" dataKey="p5" stroke="#b91c1c" strokeWidth={2.5} strokeDasharray="4 4" dot={false} isAnimationActive={false} />
+          <Line type="monotone" dataKey="p50" stroke="#b45309" strokeWidth={2.5} dot={false} isAnimationActive={false} />
+          <Line type="monotone" dataKey="p95" stroke="#15803d" strokeWidth={2.5} strokeDasharray="4 4" dot={false} isAnimationActive={false} />
+          <ReferenceLine y={data.current_price} stroke="#315ead" strokeDasharray="3 3" strokeWidth={1.5} />
         </LineChart>
       </ResponsiveContainer>
       <div className="flex justify-center gap-4 mt-2">

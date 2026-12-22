@@ -100,7 +100,8 @@ export default function PortfolioPage() {
                   style={{ color: "var(--text-muted)" }}>wt</span>
               </div>
               <button onClick={() => removeTicker(i)}
-                className="p-2 rounded-lg transition-colors hover:bg-red-500/10"
+                aria-label={`Remove ${t}`}
+                className="p-2 rounded-lg transition-colors hover:bg-red-500/10 disabled:opacity-30 disabled:cursor-not-allowed"
                 style={{ color: "var(--text-muted)" }}
                 disabled={tickers.length <= 2}>
                 <Trash2 size={16} />
