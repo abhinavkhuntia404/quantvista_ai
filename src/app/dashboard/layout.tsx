@@ -214,12 +214,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <span className="w-1.5 h-1.5 rounded-full" style={{ background: "var(--accent-green)" }} />
               <span>FEED · {utcStamp} UTC</span>
             </div>
-            <Link
-              href="/api/auth/signin"
-              className="btn-secondary text-[11.5px] py-1 px-2.5"
-            >
-              Sign in
-            </Link>
           </div>
         </header>
 

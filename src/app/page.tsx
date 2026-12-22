@@ -84,7 +84,7 @@ export default function LandingPage() {
                 </Link>
               </>
             ) : (
-              <Link href="/api/auth/signin" className="btn-primary text-sm ml-2">
+              <Link href="/dashboard" className="btn-primary text-sm ml-2">
                 Get Started <ArrowRight size={14} />
               </Link>
             )}
@@ -125,7 +125,7 @@ export default function LandingPage() {
 
             {/* CTAs */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link href={isSignedIn ? "/dashboard" : "/api/auth/signin"}
+              <Link href="/dashboard"
                 className="btn-primary text-base px-8 py-3.5 rounded-xl shadow-lg shadow-blue-500/20">
                 Start Analyzing Free <ArrowRight size={18} />
               </Link>
@@ -325,7 +325,7 @@ export default function LandingPage() {
               Join researchers and traders using quantitative analysis to understand risk and opportunity.
             </motion.p>
             <motion.div variants={fadeInUp} custom={2}>
-              <Link href={isSignedIn ? "/dashboard" : "/api/auth/signin"} className="btn-primary text-base px-10 py-4 rounded-xl">
+              <Link href="/dashboard" className="btn-primary text-base px-10 py-4 rounded-xl">
                 Launch QuantVista AI <ArrowRight size={18} />
               </Link>
             </motion.div>
