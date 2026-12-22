@@ -57,16 +57,25 @@ async def lookup_entity(q: str = Query(..., min_length=2, max_length=80)):
         async with httpx.AsyncClient(timeout=10.0) as client:
             res = await client.get(
                 "https://api.gleif.org/api/v1/lei-records",
-                params={"filter[fulltext]": cleaned, "page[size]": 5},
+                params={"filter[entity.legalName]": cleaned, "page[size]": 10},
                 headers={"Accept": "application/vnd.api+json", "User-Agent": "QuantVistaAI/5.1"},
             )
+            records = res.json().get("data", []) if res.status_code == 200 else []
+            # Fallback to fulltext only if exact legal-name filter returns nothing
+            if not records:
+                res = await client.get(
+                    "https://api.gleif.org/api/v1/lei-records",
+                    params={"filter[fulltext]": cleaned, "page[size]": 10},
+                    headers={"Accept": "application/vnd.api+json", "User-Agent": "QuantVistaAI/5.1"},
+                )
+                if res.status_code == 200:
+                    records = res.json().get("data", [])
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"GLEIF registry unreachable: {type(exc).__name__}")
 
-    if res.status_code != 200:
+    if res.status_code != 200 and not records:
         raise HTTPException(status_code=502, detail=f"GLEIF returned HTTP {res.status_code}")
 
-    records = res.json().get("data", [])
     if not records:
         return {
             "found": False,
@@ -76,6 +85,21 @@ async def lookup_entity(q: str = Query(..., min_length=2, max_length=80)):
             "matches": [],
         }
 
+    # Rank corporate/active exact-name matches ahead of sole proprietors
+    def _rank_record(rec: Dict[str, Any]) -> tuple:
+        ent = rec.get("attributes", {}).get("entity", {})
+        nm = (ent.get("legalName") or {}).get("name", "").lower()
+        cat = ent.get("category", "")
+        st = ent.get("status", "")
+        q_low = cleaned.lower()
+        return (
+            1 if st == "ACTIVE" else 0,
+            1 if cat != "SOLE_PROPRIETOR" else 0,
+            2 if nm == q_low else (1 if q_low in nm else 0),
+            -len(nm),
+        )
+
+    records.sort(key=_rank_record, reverse=True)
     top = records[0]
     lei = top.get("id", "")
     attrs = top.get("attributes", {})
@@ -95,14 +119,14 @@ async def lookup_entity(q: str = Query(..., min_length=2, max_length=80)):
     next_renewal = (reg.get("nextRenewalDate") or "")[:10]
     managing_lou = reg.get("managingLou") or "GLEIF LOU"
 
-    # Build clean graph centered on the verified corporate entity
+    # Build clean graph centered on the verified corporate entity (wide spacing avoids label clipping)
     nodes = [
-        {"id": lei, "label": legal_name[:34], "sub": f"{jurisdiction} · LEI {lei[:8]}…", "type": "focus", "x": 360, "y": 190},
-        {"id": f"AUTH:{reg_auth}", "label": f"Authority {reg_auth}", "sub": f"Reg #{str(reg_num)[:18]}", "type": "regulator", "x": 360, "y": 60},
-        {"id": f"JUR:{jurisdiction}", "label": f"Jurisdiction: {jurisdiction}", "sub": legal_addr.get("city") or "Legal Domicile", "type": "jurisdiction", "x": 120, "y": 190},
-        {"id": f"LOU:{managing_lou[:8]}", "label": "GLEIF Managing LOU", "sub": f"LEI Status: {reg.get('status', 'ISSUED')}", "type": "registry", "x": 600, "y": 190},
-        {"id": f"HQ:{hq_addr.get('country') or jurisdiction}", "label": f"HQ: {hq_addr.get('city') or hq_addr.get('country') or jurisdiction}", "sub": hq_addr.get("country") or jurisdiction, "type": "location", "x": 220, "y": 320},
-        {"id": "GLEIF", "label": "GLEIF Global Index", "sub": "CC0 Public Record", "type": "registry", "x": 500, "y": 320},
+        {"id": lei, "label": legal_name[:34], "sub": f"{jurisdiction} · LEI {lei[:8]}…", "type": "focus", "x": 450, "y": 200},
+        {"id": f"AUTH:{reg_auth}", "label": f"Authority {reg_auth}", "sub": f"Reg #{str(reg_num)[:18]}", "type": "regulator", "x": 450, "y": 54},
+        {"id": f"JUR:{jurisdiction}", "label": f"Jurisdiction: {jurisdiction}", "sub": legal_addr.get("city") or "Legal Domicile", "type": "jurisdiction", "x": 115, "y": 200},
+        {"id": f"LOU:{managing_lou[:8]}", "label": "GLEIF Managing LOU", "sub": f"LEI Status: {reg.get('status', 'ISSUED')}", "type": "registry", "x": 785, "y": 200},
+        {"id": f"HQ:{hq_addr.get('country') or jurisdiction}", "label": f"HQ: {hq_addr.get('city') or hq_addr.get('country') or jurisdiction}", "sub": hq_addr.get("country") or jurisdiction, "type": "location", "x": 270, "y": 345},
+        {"id": "GLEIF", "label": "GLEIF Global Index", "sub": "CC0 Public Record", "type": "registry", "x": 630, "y": 345},
     ]
 
     edges = [

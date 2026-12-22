@@ -344,7 +344,7 @@ export default function OsintPage() {
             </div>
 
             <div className="rounded-[4px] border overflow-hidden" style={{ background: "var(--bg-primary)", borderColor: "var(--border)" }}>
-              <svg viewBox="0 0 720 380" className="w-full h-auto block">
+              <svg viewBox="0 0 900 400" className="w-full h-auto block">
                 {/* Edges */}
                 {visibleEdges.map((e, i) => {
                   const src = nodeMap.get(e.source_id)
