@@ -27,6 +27,36 @@ export default function QuantLabPage() {
   const [ddError, setDdError] = useState<string | null>(null)
   const [ddLoading, setDdLoading] = useState(false)
 
+  // Glass-Box DCF Valuation Assumption Inspector (2D WACC x Terminal Growth Sensitivity Matrix)
+  const [fcf, setFcf] = useState("100")
+  const [waccCenter, setWaccCenter] = useState("10")
+  const [growthCenter, setGrowthCenter] = useState("3")
+  const [horizonYears, setHorizonYears] = useState("5")
+  const [shares, setShares] = useState("10")
+
+  const waccNum = Math.max(2, Number(waccCenter) || 10)
+  const growthNum = Math.max(0, Number(growthCenter) || 3)
+  const fcfNum = Math.max(0, Number(fcf) || 100)
+  const yearsNum = Math.min(15, Math.max(1, Number(horizonYears) || 5))
+  const sharesNum = Math.max(0.01, Number(shares) || 10)
+
+  function dcfPerShare(wPct: number, gPct: number): number | null {
+    const w = wPct / 100
+    const g = gPct / 100
+    if (w <= g + 0.002) return null
+    let pv = 0
+    for (let t = 1; t <= yearsNum; t++) {
+      pv += (fcfNum * Math.pow(1 + g, t)) / Math.pow(1 + w, t)
+    }
+    const tv = (fcfNum * Math.pow(1 + g, yearsNum + 1)) / (w - g)
+    const pvTv = tv / Math.pow(1 + w, yearsNum)
+    return (pv + pvTv) / sharesNum
+  }
+
+  const waccGrid = [waccNum - 2, waccNum - 1, waccNum, waccNum + 1, waccNum + 2].filter((v) => v > 0)
+  const growthGrid = [growthNum - 1, growthNum - 0.5, growthNum, growthNum + 0.5, growthNum + 1].filter((v) => v >= 0)
+  const baseIntrinsic = dcfPerShare(waccNum, growthNum)
+
   async function runDrawdowns(e: React.FormEvent) {
     e.preventDefault()
     setDdError(null)
@@ -287,6 +317,89 @@ export default function QuantLabPage() {
             </div>
           </div>
         )}
+      </section>
+
+      {/* Glass-Box DCF Valuation & 2D Sensitivity Matrix (Zero Black-Box Scores) */}
+      <section className="glass-card p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 className="text-[14px] font-semibold">
+              Glass-Box DCF Valuation &amp; 2D Sensitivity Matrix (WACC × Terminal Growth)
+            </h2>
+            <p className="text-[11.5px]" style={{ color: "var(--text-secondary)" }}>
+              Formula: PV = Σ FCF·(1+g)^t / (1+WACC)^t + Terminal Value / (1+WACC)^N · Editable assumptions, zero black boxes.
+            </p>
+          </div>
+          <ProvenanceBadge source="Client Formula" mode="interactive DCF" />
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <label className="text-[11.5px] space-y-1">
+            <span style={{ color: "var(--text-secondary)" }}>Base FCF ($M)</span>
+            <input value={fcf} onChange={(e) => setFcf(e.target.value)} className="search-input pl-3 font-mono" />
+          </label>
+          <label className="text-[11.5px] space-y-1">
+            <span style={{ color: "var(--text-secondary)" }}>WACC (%)</span>
+            <input value={waccCenter} onChange={(e) => setWaccCenter(e.target.value)} className="search-input pl-3 font-mono" />
+          </label>
+          <label className="text-[11.5px] space-y-1">
+            <span style={{ color: "var(--text-secondary)" }}>Growth / Terminal (%)</span>
+            <input value={growthCenter} onChange={(e) => setGrowthCenter(e.target.value)} className="search-input pl-3 font-mono" />
+          </label>
+          <label className="text-[11.5px] space-y-1">
+            <span style={{ color: "var(--text-secondary)" }}>Horizon (Years)</span>
+            <input value={horizonYears} onChange={(e) => setHorizonYears(e.target.value)} className="search-input pl-3 font-mono" />
+          </label>
+          <label className="text-[11.5px] space-y-1">
+            <span style={{ color: "var(--text-secondary)" }}>Shares (M)</span>
+            <input value={shares} onChange={(e) => setShares(e.target.value)} className="search-input pl-3 font-mono" />
+          </label>
+        </div>
+
+        <div className="p-3 rounded-[4px] border flex flex-wrap items-center justify-between gap-2"
+          style={{ background: "var(--bg-primary)", borderColor: "var(--border)" }}>
+          <span className="text-[12px]" style={{ color: "var(--text-secondary)" }}>Base Case Implied Fair Value / Share</span>
+          <span className="text-[18px] font-mono font-semibold tabular-nums" style={{ color: "var(--color-primary)" }}>
+            {baseIntrinsic !== null ? `$${baseIntrinsic.toFixed(2)}` : "Invalid (WACC must exceed g)"}
+          </span>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="data-table text-center">
+            <thead>
+              <tr>
+                <th>WACC \ Growth</th>
+                {growthGrid.map((g) => (
+                  <th key={g} className="text-center font-mono">{g.toFixed(1)}%</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {waccGrid.map((w) => (
+                <tr key={w}>
+                  <td className="font-mono font-semibold">{w.toFixed(1)}%</td>
+                  {growthGrid.map((g) => {
+                    const val = dcfPerShare(w, g)
+                    const isBase = Math.abs(w - waccNum) < 0.01 && Math.abs(g - growthNum) < 0.01
+                    return (
+                      <td
+                        key={`${w}-${g}`}
+                        className="font-mono tabular-nums"
+                        style={
+                          isBase
+                            ? { background: "var(--color-primary-container)", color: "var(--color-primary)", fontWeight: 700 }
+                            : undefined
+                        }
+                      >
+                        {val !== null ? `$${val.toFixed(2)}` : "—"}
+                      </td>
+                    )
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
     </div>
   )
