@@ -36,6 +36,7 @@ export default function DashboardPage() {
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null)
   const [news, setNews] = useState<NewsResult | null>(null)
   const [technicals, setTechnicals] = useState<TechnicalResult | null>(null)
+  const [osintData, setOsintData] = useState<any | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState("overview")
 
@@ -64,6 +65,13 @@ export default function DashboardPage() {
       } catch (err) {
         console.error("Technicals failed:", err)
       }
+
+      // Silently enrich detailed PDF report with live GLEIF public-record OSINT dossier
+      const lookupName = stockRes?.info?.name && stockRes.info.name !== t ? stockRes.info.name : t
+      fetch(`${API_BASE}/api/osint/lookup?q=${encodeURIComponent(lookupName)}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => setOsintData(d))
+        .catch(() => setOsintData(null))
     } catch (err: any) {
       setError(err.message || "Failed to load data. Check ticker and try again.")
       setStockData(null)
@@ -250,7 +258,8 @@ export default function DashboardPage() {
                       <DownloadReportButton 
                         stockData={stockData} 
                         analysis={analysis} 
-                        technicals={technicals} 
+                        technicals={technicals}
+                        osintData={osintData}
                         fileName={`QuantVista_${ticker}_Report.pdf`} 
                       />
                     )}
