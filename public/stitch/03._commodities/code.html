@@ -1,0 +1,409 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Commodities — QuantVista AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#315EAD',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EDF0FF',
+        'on-primary-container': '#001A42',
+        'secondary': '#384665',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#EAEEF5',
+        'on-secondary-container': '#172033',
+        'background': '#F7F8FA',
+        'on-background': '#172033',
+        'surface': '#FFFFFF',
+        'on-surface': '#172033',
+        'surface-container-low': '#F7F8FA',
+        'surface-container': '#F1F3F7',
+        'surface-container-high': '#EAEEF5',
+        'on-surface-variant': '#667085',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E5E9F0',
+        'positive': '#15803D',
+        'on-positive': '#FFFFFF',
+        'positive-container': '#ECFDF3',
+        'on-positive-container': '#003916',
+        'negative': '#B91C1C',
+        'on-negative': '#FFFFFF',
+        'negative-container': '#FEF2F2',
+        'on-negative-container': '#690005',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#4D2700',
+        'cinema-bg': '#070B14',
+        'cinema-surface': '#0B1220',
+        'cinema-accent': '#3B82F6',
+        'cinema-ice': '#93C5FD',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'metric': ['"Inter"', 'sans-serif'],
+        'mono': ['"Fragment Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'metric-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="mobile-backdrop" onclick="toggleMobileNav(false)" class="fixed inset-0 bg-on-surface/30 z-30 hidden lg:hidden"></div>
+
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 min-h-[1024px] w-60 bg-surface border-r border-outline-variant flex flex-col shrink-0 -translate-x-full lg:translate-x-0 transition-transform duration-surface-enter ease-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-[52px] px-gutter-md border-b border-outline-variant flex items-center justify-between gap-gutter-sm shrink-0">
+        <a href="#overview" class="flex items-center gap-gutter-sm min-w-0">
+          <div class="w-7 h-7 rounded-sm bg-primary flex items-center justify-center shrink-0">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2.5 11.5L6 7.5L9 9.5L13.5 4" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+              <circle cx="13.5" cy="4" r="1.4" fill="#FFFFFF"></circle>
+              <path d="M2.5 13.5H13.5" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.2" stroke-linecap="round"></path>
+            </svg>
+          </div>
+          <div class="sidebar-label flex flex-col min-w-0">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface leading-none">QuantVista</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant leading-none mt-0.5">OPEN WORKSTATION</span>
+          </div>
+        </a>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" onclick="toggleSidebarCollapse()" aria-label="Toggle sidebar" class="hidden lg:inline-flex items-center justify-center w-8 h-8 bg-surface text-on-surface-variant border border-outline-variant rounded-sm hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change shrink-0">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">dock_to_left</span>
+        </button>
+        <button type="button" onclick="toggleMobileNav(false)" aria-label="Close navigation" class="lg:hidden inline-flex items-center justify-center w-8 h-8 bg-surface text-on-surface-variant border border-outline-variant rounded-sm">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <nav aria-label="Primary Workstation Navigation" class="flex-1 overflow-y-auto px-gutter-sm py-gutter-md flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="sidebar-section-title px-gutter-sm pb-gutter-xs"><span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Workspace</span></div>
+          <a href="#overview" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">dashboard</span><span class="sidebar-label truncate">Overview</span></a>
+          <a href="#global-markets" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">public</span><span class="sidebar-label truncate">Global Markets</span></a>
+          <a href="#india-markets" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">currency_rupee</span><span class="sidebar-label truncate">India Markets</span></a>
+          <a href="#commodities" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm bg-primary-container text-on-primary-container font-label text-label-lg"><span class="material-symbols-outlined text-[18px] text-primary shrink-0" aria-hidden="true">oil_barrel</span><span class="sidebar-label truncate">Commodities</span></a>
+          <a href="#forex" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">currency_exchange</span><span class="sidebar-label truncate">Forex</span></a>
+          <a href="#fixed-income" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">account_balance</span><span class="sidebar-label truncate">Fixed Income</span></a>
+          <a href="#crypto" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">token</span><span class="sidebar-label truncate">Crypto</span></a>
+          <a href="#derivatives" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">candlestick_chart</span><span class="sidebar-label truncate">Derivatives</span></a>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="sidebar-section-title px-gutter-sm pb-gutter-xs"><span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Intelligence</span></div>
+          <a href="#ai-copilot" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">neurology</span><span class="sidebar-label truncate">AI Copilot</span></a>
+          <a href="#financial-osint" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">policy</span><span class="sidebar-label truncate">Financial OSINT</span></a>
+          <a href="#corporate-intel" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">domain</span><span class="sidebar-label truncate">Corporate Intelligence</span></a>
+          <a href="#ownership-graph" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">hub</span><span class="sidebar-label truncate">Ownership Graph</span></a>
+          <a href="#research-studio" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">description</span><span class="sidebar-label truncate">Research Studio</span></a>
+          <a href="#news-intel" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">newspaper</span><span class="sidebar-label truncate">News Intelligence</span></a>
+          <a href="#macro-intel" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">monitoring</span><span class="sidebar-label truncate">Macro Intelligence</span></a>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="sidebar-section-title px-gutter-sm pb-gutter-xs"><span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Quantitative Tools</span></div>
+          <a href="#portfolio-lab" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">pie_chart</span><span class="sidebar-label truncate">Portfolio Lab</span></a>
+          <a href="#backtesting" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">history</span><span class="sidebar-label truncate">Backtesting</span></a>
+          <a href="#risk-analytics" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">analytics</span><span class="sidebar-label truncate">Risk Analytics</span></a>
+          <a href="#options-lab" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">functions</span><span class="sidebar-label truncate">Options Lab</span></a>
+          <a href="#data-explorer" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">database</span><span class="sidebar-label truncate">Data Explorer</span></a>
+          <a href="#academy" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">school</span><span class="sidebar-label truncate">Academy</span></a>
+          <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">settings</span><span class="sidebar-label truncate">Settings</span></a>
+        </div>
+      </nav>
+      <div class="p-gutter-md border-t border-outline-variant bg-surface-container-low">
+        <div class="sidebar-label flex items-center justify-between gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Open-Source · MIT</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">v1.0</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 h-[52px] bg-surface border-b border-outline-variant px-page-margin flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <button type="button" onclick="toggleMobileNav(true)" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-8 h-8 bg-surface text-on-surface border border-outline-variant rounded-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu</span>
+          </button>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-xs min-w-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hidden sm:inline">Workspace</span>
+            <span class="material-symbols-outlined text-[14px] text-on-surface-variant hidden sm:inline" aria-hidden="true">chevron_right</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">Commodities</span>
+          </nav>
+        </div>
+        <div class="flex-1 max-w-md hidden md:flex items-center">
+          <button type="button" onclick="openCommandPalette()" class="w-full flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-xs bg-surface-container-low border border-outline-variant rounded-sm text-on-surface-variant hover:border-outline">
+            <span class="flex items-center gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">search</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm truncate">Search symbol, entity, ISIN, or command...</span>
+            </span>
+            <kbd class="font-mono text-mono-sm px-gutter-xs bg-surface border border-outline-variant rounded-sm text-on-surface-variant shrink-0">⌘K</kbd>
+          </button>
+        </div>
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <div class="hidden xl:flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs bg-surface-container-low border border-outline-variant rounded-sm">
+            <span class="w-2 h-2 rounded-full bg-positive shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">FEED OK · 14:40 UTC</span>
+          </div>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-8 h-8 bg-surface text-on-surface-variant border border-outline-variant rounded-sm hover:bg-surface-container hover:text-on-surface">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+          </button>
+          <div class="flex items-center gap-gutter-xs pl-gutter-xs border-l border-outline-variant">
+            <div class="w-7 h-7 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-sm">AR</div>
+            <div class="hidden sm:flex flex-col">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface leading-none">A. Rao</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant leading-none mt-0.5">Quant Desk</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-page-margin flex flex-col gap-gutter-lg max-w-[1600px] w-full mx-auto">
+        <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-md">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Commodities Terminal</h1>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs bg-surface border border-outline-variant rounded-sm text-on-surface-variant">NYMEX · LME · ICE · MCX · Illustrative Data</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Selected: <strong class="text-on-surface">CLG27 (WTI Crude)</strong></span>
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs bg-surface text-on-surface border border-outline-variant rounded-sm font-label text-label-lg hover:bg-surface-container">
+              <span data-design-text-token="label-lg">Expiry Calendar</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Category Tabs -->
+        <div class="border-b border-outline-variant flex items-center gap-gutter-lg overflow-x-auto" role="tablist" aria-label="Commodity categories">
+          <button role="tab" aria-selected="true" onclick="filterComm(&#39;all&#39;, this)" class="comm-tab pb-gutter-sm border-b-2 border-primary text-primary font-label text-label-lg whitespace-nowrap">All Commodities</button>
+          <button role="tab" aria-selected="false" onclick="filterComm(&#39;energy&#39;, this)" class="comm-tab pb-gutter-sm border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-lg whitespace-nowrap">Energy</button>
+          <button role="tab" aria-selected="false" onclick="filterComm(&#39;precious&#39;, this)" class="comm-tab pb-gutter-sm border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-lg whitespace-nowrap">Precious Metals</button>
+          <button role="tab" aria-selected="false" onclick="filterComm(&#39;industrial&#39;, this)" class="comm-tab pb-gutter-sm border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-lg whitespace-nowrap">Industrial Metals</button>
+          <button role="tab" aria-selected="false" onclick="filterComm(&#39;agri&#39;, this)" class="comm-tab pb-gutter-sm border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-lg whitespace-nowrap">Agriculture</button>
+          <button role="tab" aria-selected="false" onclick="filterComm(&#39;livestock&#39;, this)" class="comm-tab pb-gutter-sm border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-lg whitespace-nowrap">Livestock</button>
+        </div>
+
+        <!-- Main 12-Col Grid -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
+          <!-- Left 7 Cols: Spot & Futures Explorer -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="xl:col-span-7 bg-surface border border-outline-variant rounded overflow-hidden flex flex-col">
+            <header class="px-gutter-lg py-gutter-md border-b border-outline-variant flex items-center justify-between">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Spot &amp; Front-Month Futures</h2>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">USD / Unit · 14:40 UTC</span>
+            </header>
+            <div class="w-full overflow-x-auto">
+              <table class="w-full border-collapse text-left">
+                <thead>
+                  <tr class="border-b border-outline-variant bg-surface-container-low">
+                    <th scope="col" class="py-gutter-sm px-gutter-md font-label text-label-sm text-on-surface-variant">Contract</th>
+                    <th scope="col" class="py-gutter-sm px-gutter-sm font-label text-label-sm text-on-surface-variant">Exch</th>
+                    <th scope="col" class="py-gutter-sm px-gutter-sm font-label text-label-sm text-on-surface-variant text-right">Last</th>
+                    <th scope="col" class="py-gutter-sm px-gutter-sm font-label text-label-sm text-on-surface-variant text-right">1D %</th>
+                    <th scope="col" class="py-gutter-sm px-gutter-sm font-label text-label-sm text-on-surface-variant text-right">Structure</th>
+                    <th scope="col" class="py-gutter-sm px-gutter-md font-label text-label-sm text-on-surface-variant text-right">Vol (30D)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant">
+                  <tr data-cat="energy" class="comm-row bg-primary-container">
+                    <td class="py-gutter-sm px-gutter-md"><div class="font-mono text-mono-sm text-on-primary-container">WTI · CLG27</div><div class="font-body text-body-sm text-on-primary-container">WTI Crude Oil ($/bbl)</div></td>
+                    <td class="py-gutter-sm px-gutter-sm font-mono text-mono-sm text-on-primary-container">NYMEX</td>
+                    <td class="py-gutter-sm px-gutter-sm text-right font-body text-body-sm text-on-primary-container tabular-nums">$69.42</td>
+                    <td class="py-gutter-sm px-gutter-sm text-right font-body text-body-sm text-on-negative-container tabular-nums">-0.94%</td>
+                    <td class="py-gutter-sm px-gutter-sm text-right font-label text-label-sm text-on-primary-container">Backwardation</td>
+                    <td class="py-gutter-sm px-gutter-md text-right font-mono text-mono-sm text-on-primary-container tabular-nums">28.4%</td>
+                  </tr>
+                  <tr data-cat="energy" class="comm-row hover:bg-surface-container-low">
+                    <td class="py-gutter-sm px-gutter-md"><div class="font-mono text-mono-sm text-on-surface">BRENT · BZG27</div><div class="font-body text-body-sm text-on-surface-variant">Brent Crude ($/bbl)</div></td>
+                    <td class="py-gutter-sm px-gutter-sm font-mono text-mono-sm text-on-surface-variant">ICE</td>
+                    <td class="py-gutter-sm px-gutter-sm text-right font-body text-body-sm text-on-surface tabular-nums">$72.84</td>
+                    <td class="py-gutter-sm px-gutter-sm text-right font-body text-body-sm text-negative tabular-nums">-0.88%</td>
+                    <td class="py-gutter-sm px-gutter-sm text-right font-label text-label-sm text-on-surface-variant">Backwardation</td>
+                    <td class="py-gutter-sm px-gutter-md text-right font-mono text-mono-sm text-on-surface-variant tabular-nums">26.1%</td>
+                  </tr>
+                  <tr data-cat="precious" class="comm-row hover:bg-surface-container-low">
+                    <td class="py-gutter-sm px-gutter-md"><div class="font-mono text-mono-sm text-on-surface">GOLD · GCG27</div><div class="font-body text-body-sm text-on-surface-variant">Gold Futures ($/oz)</div></td>
+                    <td class="py-gutter-sm px-gutter-sm font-mono text-mono-sm text-on-surface-variant">COMEX</td>
+                    <td class="py-gutter-sm px-gutter-sm text-right font-body text-body-sm text-on-surface tabular-nums">$2,638.50</td>
+                    <td class="py-gutter-sm px-gutter-sm text-right font-body text-body-sm text-positive tabular-nums">+0.46%</td>
+                    <td class="py-gutter-sm px-gutter-sm text-right font-label text-label-sm text-on-surface-variant">Contango</td>
+                    <td class="py-gutter-sm px-gutter-md text-right font-mono text-mono-sm text-on-surface-variant tabular-nums">14.2%</td>
+                  </tr>
+                  <tr data-cat="precious" class="comm-row hover:bg-surface-container-low">
+                    <td class="py-gutter-sm px-gutter-md"><div class="font-mono text-mono-sm text-on-surface">SILVER · SIH27</div><div class="font-body text-body-sm text-on-surface-variant">Silver Futures ($/oz)</div></td>
+                    <td class="py-gutter-sm px-gutter-sm font-mono text-mono-sm text-on-surface-variant">MCX / COMEX</td>
+                    <td class="py-gutter-sm px-gutter-sm text-right font-body text-body-sm text-on-surface tabular-nums">$30.18</td>
+                    <td class="py-gutter-sm px-gutter-sm text-right font-body text-body-sm text-positive tabular-nums">+0.72%</td>
+                    <td class="py-gutter-sm px-gutter-sm text-right font-label text-label-sm text-on-surface-variant">Contango</td>
+                    <td class="py-gutter-sm px-gutter-md text-right font-mono text-mono-sm text-on-surface-variant tabular-nums">24.8%</td>
+                  </tr>
+                  <tr data-cat="industrial" class="comm-row hover:bg-surface-container-low">
+                    <td class="py-gutter-sm px-gutter-md"><div class="font-mono text-mono-sm text-on-surface">COPPER · HGH27</div><div class="font-body text-body-sm text-on-surface-variant">High Grade Copper ($/lb)</div></td>
+                    <td class="py-gutter-sm px-gutter-sm font-mono text-mono-sm text-on-surface-variant">LME</td>
+                    <td class="py-gutter-sm px-gutter-sm text-right font-body text-body-sm text-on-surface tabular-nums">$4.142</td>
+                    <td class="py-gutter-sm px-gutter-sm text-right font-body text-body-sm text-positive tabular-nums">+0.31%</td>
+                    <td class="py-gutter-sm px-gutter-sm text-right font-label text-label-sm text-on-surface-variant">Contango</td>
+                    <td class="py-gutter-sm px-gutter-md text-right font-mono text-mono-sm text-on-surface-variant tabular-nums">19.5%</td>
+                  </tr>
+                  <tr data-cat="agri" class="comm-row hover:bg-surface-container-low">
+                    <td class="py-gutter-sm px-gutter-md"><div class="font-mono text-mono-sm text-on-surface">WHEAT · ZWH27</div><div class="font-body text-body-sm text-on-surface-variant">Chicago SRW Wheat (¢/bu)</div></td>
+                    <td class="py-gutter-sm px-gutter-sm font-mono text-mono-sm text-on-surface-variant">CBOT</td>
+                    <td class="py-gutter-sm px-gutter-sm text-right font-body text-body-sm text-on-surface tabular-nums">542.25</td>
+                    <td class="py-gutter-sm px-gutter-sm text-right font-body text-body-sm text-negative tabular-nums">-0.62%</td>
+                    <td class="py-gutter-sm px-gutter-sm text-right font-label text-label-sm text-on-surface-variant">Contango</td>
+                    <td class="py-gutter-sm px-gutter-md text-right font-mono text-mono-sm text-on-surface-variant tabular-nums">22.0%</td>
+                  </tr>
+                  <tr data-cat="livestock" class="comm-row hover:bg-surface-container-low">
+                    <td class="py-gutter-sm px-gutter-md"><div class="font-mono text-mono-sm text-on-surface">CATTLE · LEG27</div><div class="font-body text-body-sm text-on-surface-variant">Live Cattle (¢/lb)</div></td>
+                    <td class="py-gutter-sm px-gutter-sm font-mono text-mono-sm text-on-surface-variant">CME</td>
+                    <td class="py-gutter-sm px-gutter-sm text-right font-body text-body-sm text-on-surface tabular-nums">191.40</td>
+                    <td class="py-gutter-sm px-gutter-sm text-right font-body text-body-sm text-positive tabular-nums">+0.24%</td>
+                    <td class="py-gutter-sm px-gutter-sm text-right font-label text-label-sm text-on-surface-variant">Flat</td>
+                    <td class="py-gutter-sm px-gutter-md text-right font-mono text-mono-sm text-on-surface-variant tabular-nums">13.6%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <!-- Right 5 Cols: Futures Curve & Seasonal / Inventory -->
+          <div class="xl:col-span-5 flex flex-col gap-gutter-lg">
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between">
+                <div>
+                  <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">WTI Crude Forward Curve</h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Backwardation: Front-to-12M spread -$2.84/bbl</p>
+                </div>
+                <span class="font-label text-label-sm px-gutter-xs py-0.5 rounded-sm bg-primary-container text-on-primary-container">NYMEX</span>
+              </header>
+              <svg viewBox="0 0 420 150" class="w-full h-36" role="img" aria-label="WTI Crude futures forward curve">
+                <line x1="36" y1="20" x2="404" y2="20" stroke="#E5E9F0" stroke-width="1"></line>
+                <line x1="36" y1="60" x2="404" y2="60" stroke="#E5E9F0" stroke-width="1"></line>
+                <line x1="36" y1="100" x2="404" y2="100" stroke="#E5E9F0" stroke-width="1"></line>
+                <line x1="36" y1="126" x2="404" y2="126" stroke="#E5E9F0" stroke-width="1"></line>
+                <text x="30" y="24" text-anchor="end" fill="#667085" font-family="Fragment Mono, monospace" font-size="10">$70</text>
+                <text x="30" y="64" text-anchor="end" fill="#667085" font-family="Fragment Mono, monospace" font-size="10">$68</text>
+                <text x="30" y="104" text-anchor="end" fill="#667085" font-family="Fragment Mono, monospace" font-size="10">$66</text>
+                <text x="45" y="142" fill="#667085" font-family="Fragment Mono, monospace" font-size="10">G27</text>
+                <text x="135" y="142" fill="#667085" font-family="Fragment Mono, monospace" font-size="10">M27</text>
+                <text x="235" y="142" fill="#667085" font-family="Fragment Mono, monospace" font-size="10">U27</text>
+                <text x="335" y="142" fill="#667085" font-family="Fragment Mono, monospace" font-size="10">Z27</text>
+                <polyline fill="none" stroke="#315EAD" stroke-width="2" points="48,32 100,44 150,56 205,68 260,78 315,86 370,92 400,96"></polyline>
+                <circle cx="48" cy="32" r="3" fill="#315EAD"></circle>
+                <circle cx="150" cy="56" r="3" fill="#315EAD"></circle>
+                <circle cx="260" cy="78" r="3" fill="#315EAD"></circle>
+                <circle cx="370" cy="92" r="3" fill="#315EAD"></circle>
+              </svg>
+            </article>
+
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm">
+              <header class="flex items-center justify-between">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">EIA Inventory &amp; Supply-Demand</h2>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Weekly</span>
+              </header>
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <div class="p-gutter-sm bg-surface-container-low border border-outline-variant rounded-sm">
+                  <div class="font-label text-label-sm text-on-surface-variant">US Crude Stocks</div>
+                  <div class="font-title text-title-sm text-on-surface tabular-nums">421.8M bbl</div>
+                  <div class="font-mono text-mono-sm text-positive tabular-nums">-1.4M WoW</div>
+                </div>
+                <div class="p-gutter-sm bg-surface-container-low border border-outline-variant rounded-sm">
+                  <div class="font-label text-label-sm text-on-surface-variant">5Y Seasonal Avg</div>
+                  <div class="font-title text-title-sm text-on-surface tabular-nums">-4.2% below</div>
+                  <div class="font-mono text-mono-sm text-on-surface-variant">Tight supply</div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function filterComm(cat, btn) {
+      document.querySelectorAll('.comm-tab').forEach(function(t) {
+        t.setAttribute('aria-selected', 'false');
+        t.classList.remove('border-primary', 'text-primary');
+        t.classList.add('border-transparent', 'text-on-surface-variant');
+      });
+      btn.setAttribute('aria-selected', 'true');
+      btn.classList.add('border-primary', 'text-primary');
+      btn.classList.remove('border-transparent', 'text-on-surface-variant');
+      document.querySelectorAll('.comm-row').forEach(function(r) {
+        r.classList.toggle('hidden', cat !== 'all' && r.getAttribute('data-cat') !== cat);
+      });
+    }
+    var sidebarCollapsed = false;
+    function toggleSidebarCollapse() {
+      sidebarCollapsed = !sidebarCollapsed;
+      var sb = document.getElementById('sidebar');
+      sb.querySelectorAll('.sidebar-label, .sidebar-section-title').forEach(function(el) { el.classList.toggle('lg:hidden', sidebarCollapsed); });
+      sb.classList.toggle('w-60', !sidebarCollapsed);
+      sb.classList.toggle('w-16', sidebarCollapsed);
+    }
+    function toggleMobileNav(open) {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('mobile-backdrop').classList.toggle('hidden', !open);
+    }
+    function openCommandPalette() {}
+  </script>
+
+
+</body></html>

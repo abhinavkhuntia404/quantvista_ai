@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install backend dependencies
+        run: pip install -r backend/requirements.txt
+      - name: Compile-check Python modules
+        run: python -m compileall backend/app
+      - name: Smoke-test FastAPI import & health route
+        run: |
+          cd backend
+          python -c "from app.main import app; print('Routes:', len(app.routes))"
+
+  frontend-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+      - name: Install dependencies
+        run: npm ci
+      - name: Build Next.js
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:8000
+          SKIP_ENV_VALIDATION: "1"
+        run: npm run build
